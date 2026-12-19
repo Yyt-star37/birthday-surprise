@@ -535,6 +535,8 @@ function buildCh5Fireworks(){
   cv.id = 'fireworks';
   p.appendChild(cv);
   initFireworks(cv);
+  // goTo() 翻到这一页时调用，让欢迎烟花在访客到达时绽放
+  p._startFireworks = ()=>cv._startFireworks();
 }
 
 /* ================= 烟花引擎 ================= */

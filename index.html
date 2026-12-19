@@ -263,9 +263,9 @@ function wearItem(key){
 
 /* 通用拖拽（带 onDrop 回调） */
 function makeDraggable(el, onDrop){
-  let dragging = false, sx=0, sy=0, sl=0, st=0;
+  let dragging = false, moved = false, sx=0, sy=0, sl=0, st=0;
   const onStart = (e)=>{
-    dragging = true;
+    dragging = true; moved = false;
     const t = e.touches ? e.touches[0] : e;
     sx = t.clientX; sy = t.clientY;
     sl = el.offsetLeft; st = el.offsetTop;
@@ -273,12 +273,21 @@ function makeDraggable(el, onDrop){
   };
   const onMove = (e)=>{
     if(!dragging) return;
-    e.preventDefault();
     const t = e.touches ? e.touches[0] : e;
-    el.style.left = (sl + (t.clientX - sx)) + 'px';
-    el.style.top = (st + (t.clientY - sy)) + 'px';
+    const dx = t.clientX - sx, dy = t.clientY - sy;
+    // 只有真正拖动过才移动贴纸；轻点交给 click 处理，避免把整柜衣服误判为“已穿上”
+    if(!moved && Math.abs(dx) + Math.abs(dy) < 5) return;
+    moved = true;
+    e.preventDefault();
+    el.style.left = (sl + dx) + 'px';
+    el.style.top = (st + dy) + 'px';
   };
-  const onEnd = ()=>{ dragging = false; el.style.cursor = 'grab'; if(onDrop) onDrop(); };
+  const onEnd = ()=>{
+    if(!dragging) return;
+    dragging = false; el.style.cursor = 'grab';
+    // 松手事件来自整页：只处理本次真正拖动的那一张贴纸
+    if(moved && onDrop) onDrop();
+  };
   el.addEventListener('mousedown', onStart);
   el.addEventListener('touchstart', onStart, {passive:false});
   window.addEventListener('mousemove', onMove);

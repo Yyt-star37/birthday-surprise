@@ -74,7 +74,7 @@
   @keyframes giftpop{ 0%{ transform:scale(0) translateY(0); opacity:0;} 55%{ transform:scale(1.15) translateY(-45px); opacity:1;} 100%{ transform:scale(1) translateY(-75px); opacity:1;} }
   .giftbox{ position:absolute; z-index:33; transition:transform .5s ease, opacity .5s ease; }
 
-  #fireworks{ position:absolute; inset:0; z-index:60; cursor:pointer; }
+  #fireworks{ position:absolute; inset:0; width:100%; height:100%; display:block; z-index:60; cursor:pointer; }
 
   .toast{ position:absolute; top:44%; left:50%; transform:translate(-50%,-50%) scale(.8); background:rgba(0,0,0,.78); color:#fff; padding:14px 26px; border-radius:14px; font-size:16px; letter-spacing:1px; opacity:0; pointer-events:none; transition:all .3s ease; z-index:120; text-align:center; }
   .toast.show{ opacity:1; transform:translate(-50%,-50%) scale(1); }
@@ -129,6 +129,8 @@ function goTo(i){
     else if(idx < i){ p.classList.add('hidden-up'); }
     else { p.classList.add('hidden-down'); }
   });
+  // 烟花在真正翻到终章时才开始燃放（而不是页面初始化时在后台提前放完）
+  if(i === 12 && pages[i] && pages[i]._startFireworks) pages[i]._startFireworks();
 }
 function next(){ goTo(currentPage+1); }
 function prev(){ goTo(currentPage-1); }
@@ -586,9 +588,15 @@ function initFireworks(canvas){
     const r = canvas.getBoundingClientRect();
     for(const t of e.touches){ explode(t.clientX-r.left, t.clientY-r.top); }
   }, {passive:false});
-  setTimeout(()=>{ explode(canvas.width*0.3, canvas.height*0.3); }, 400);
-  setTimeout(()=>{ explode(canvas.width*0.7, canvas.height*0.25); }, 800);
-  setTimeout(()=>{ explode(canvas.width*0.5, canvas.height*0.4); }, 1200);
+  let showStarted = false;
+  canvas._startFireworks = ()=>{
+    if(showStarted) return;
+    showStarted = true;
+    resize();
+    setTimeout(()=>{ explode(canvas.width*0.3, canvas.height*0.3); }, 400);
+    setTimeout(()=>{ explode(canvas.width*0.7, canvas.height*0.25); }, 800);
+    setTimeout(()=>{ explode(canvas.width*0.5, canvas.height*0.4); }, 1200);
+  };
   tick();
 }
 

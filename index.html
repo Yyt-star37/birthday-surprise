@@ -353,9 +353,9 @@
 .candles-lit .cake-candle-zone{ pointer-events:none; cursor:default; }
 .cake-candle-hint{
   position:absolute; left:50%; top:72.7%; transform:translateX(-50%); z-index:3; pointer-events:none; white-space:nowrap;
-  padding:9px 20px 9px 21px; border-radius:999px; border:1.4px solid rgba(186,121,82,.34);
-  background:rgba(255,249,234,.93); color:#83513f; font-size:14.5px; line-height:1.3; font-weight:600; letter-spacing:1.3px;
-  box-shadow:0 6px 18px rgba(166,104,61,.13), inset 0 1px 0 rgba(255,255,255,.8);
+  padding:6px 14px 7px; border-radius:999px; border:1.2px solid rgba(186,121,82,.34);
+  background:rgba(255,249,234,.93); color:#83513f; font-size:12.5px; line-height:1.3; font-weight:600; letter-spacing:1.4px;
+  box-shadow:0 4px 13px rgba(166,104,61,.12), inset 0 1px 0 rgba(255,255,255,.8);
   transition:background-color .28s ease, color .28s ease, border-color .28s ease, box-shadow .28s ease;
   animation:cakeHintBreath 1.9s ease-in-out infinite alternate;
 }
@@ -365,7 +365,7 @@
   box-shadow:0 7px 22px rgba(231,151,62,.24), inset 0 1px 0 rgba(255,255,255,.86); animation:none; transform:translateX(-50%);
 }
 .cake-candle-hint.nudge{ animation:cakeHintNudge .72s ease-in-out 1; }
-@keyframes cakeHintBreath{ from{ transform:translateX(-50%) translateY(0) scale(1); } to{ transform:translateX(-50%) translateY(-2px) scale(1.026); } }
+@keyframes cakeHintBreath{ from{ transform:translateX(-50%) translateY(0) scale(1); } to{ transform:translateX(-50%) translateY(-1px) scale(1.02); } }
 @keyframes cakeHintNudge{ 0%,100%{ transform:translateX(-50%) translateY(0) scale(1); } 28%{ transform:translateX(-50%) translateY(-6px) scale(1.07); } 56%{ transform:translateX(-50%) translateY(-1px) scale(1.025); } 78%{ transform:translateX(-50%) translateY(-3px) scale(1.035); } }
 
 /* ---------- cut theatre built from the real decorated page ---------- */
@@ -1723,7 +1723,7 @@ function cakeFlamesMarkup(){
 let cakeCutState = null;
 let cakeLit = false;
 let cakeCandleTimer = null;
-const CAKE_PRE_HOLD_MS = 2000;          // after lighting: let the glow and wish breathe
+const CAKE_PRE_HOLD_MS = 850;           // just enough to see the two flames catch, then straight to cutting
 const CAKE_FADE_IN_MS = 330;
 const CAKE_KNIFE_DELAY = 950;
 const CAKE_KNIFE_DURATION = 3000;
@@ -1739,7 +1739,7 @@ function ensureCakeCandles(page){
   const box = document.createElement('div'); box.className = 'cake-interaction';
   box.innerHTML = '<div class="cake-fx-layer">' + cakeFlamesMarkup() + '</div>'
     + '<button type="button" class="cake-candle-zone" aria-label="点亮蛋糕上的两支蜡烛"></button>'
-    + '<div class="cake-candle-hint" role="status"><span class="cake-hint-spark">✦</span> 先点亮上面的蜡烛吧 <span class="cake-hint-spark">✦</span></div>';
+    + '<div class="cake-candle-hint" role="status">点亮蜡烛</div>';
   page.appendChild(box);
   box.querySelector('.cake-candle-zone').addEventListener('click', ()=>lightCakeCandles(page));
 }
@@ -1749,7 +1749,8 @@ function lightCakeCandles(page){
   page.dataset.candles = 'lit';
   page.classList.add('candles-lit');
   const hint = page.querySelector('.cake-candle-hint');
-  if(hint){ hint.classList.remove('nudge'); hint.classList.add('lit'); hint.innerHTML = '<span class="cake-hint-spark">✦</span> 蜡烛亮啦，许个愿吧… <span class="cake-hint-spark">✦</span>'; }
+  // Four-character prompt is only for before lighting. Once lit it disappears completely; there is no wishing step.
+  if(hint){ hint.classList.remove('nudge'); hint.style.display='none'; }
   const reduce = motionReduced();
   if(!reduce){
     page.querySelectorAll('.cake-flame').forEach((el,i)=>{
@@ -1770,7 +1771,7 @@ function nudgeCakeCandles(){
     hint.classList.remove('nudge'); void hint.offsetWidth; hint.classList.add('nudge');
     setTimeout(()=>{ try{ hint.classList.remove('nudge'); }catch(e){} }, 760);
   }
-  toast('先点亮蜡烛，再切蛋糕吧 ✨', 1900);
+  toast('先点亮蜡烛，再切蛋糕吧 ✨', 950);
 }
 function handleCakeNext(){
   if(cakeCutState && cakeCutState.active) return;
@@ -1905,7 +1906,6 @@ async function startCakeCutShowcase(){
   overlay.insertAdjacentHTML('beforeend', '<div class="cake-fx-layer theater">' + cakeFlamesMarkup() + '</div>'
     + KNIFE_SVG
     + '<svg class="cake-cut-aura" viewBox="0 0 470 628" preserveAspectRatio="none" aria-hidden="true"><path d="M285 236L247 405" fill="none" stroke="#FFF3B5" stroke-width="4.2" stroke-linecap="round"/></svg>'
-    + '<div class="cake-stage-caption first">蜡烛亮啦，先许个愿吧…</div>'
     + '<div class="cake-stage-caption final">切好啦，第一块留给你 ✨</div>'
     + '<div class="cake-stage-hint">轻触任意处继续 →</div>');
   overlay.classList.add('show','candles-lit');
@@ -1913,7 +1913,7 @@ async function startCakeCutShowcase(){
   overlay.dataset.decoratedStickers = String(bake.stickers.length);
   overlay.onclick = ()=>finishCakeCutShowcase();
   const q = s=>overlay.querySelector(s);
-  const knife=q('.cake-knife'), aura=q('.cake-cut-aura'), first=q('.cake-stage-caption.first'), final=q('.cake-stage-caption.final'), hint=q('.cake-stage-hint');
+  const knife=q('.cake-knife'), aura=q('.cake-cut-aura'), final=q('.cake-stage-caption.final'), hint=q('.cake-stage-hint');
   const add=(el,kf,timing)=>{ const a=el.animate(kf,Object.assign({fill:'both'},timing)); state.anims.push(a); return a; };
   const k=bake.W/470;
 
@@ -1921,7 +1921,7 @@ async function startCakeCutShowcase(){
     // Already-cut still photograph made from the real decorated cake; opacity only.
     knife.style.opacity='0';
     slice.style.transform=`translate3d(${44*k}px, ${-3*k}px, 0px) rotate(4.5deg)`;
-    first.style.opacity='0'; if(aura) aura.style.opacity='0';
+    if(aura) aura.style.opacity='0';
     add(overlay,[{opacity:0},{opacity:1}],{duration:220,easing:'ease-out'});
     add(final,[{opacity:0},{opacity:1}],{duration:300,delay:260,easing:'ease-out'});
     add(hint,[{opacity:0},{opacity:1}],{duration:300,delay:420,easing:'ease-out'});
@@ -1931,14 +1931,7 @@ async function startCakeCutShowcase(){
   }
 
   add(overlay,[{opacity:0},{opacity:1}],{duration:CAKE_FADE_IN_MS,easing:MOTION_EASE.out});
-  // Candle wish caption: breathe in, linger, then step back before the blade arrives.
-  add(first,[
-    {opacity:0,offset:0,easing:MOTION_EASE.out},
-    {opacity:1,offset:.15,easing:'linear'},
-    {opacity:1,offset:.5,easing:MOTION_EASE.inOut},
-    {opacity:0,offset:.68,easing:'linear'},
-    {opacity:0,offset:1}
-  ],{duration:1700,delay:110,easing:'linear'});
+  // No wishing interstitial: the lit flames simply carry into the cutting theatre.
   // Slow, deliberate knife glide straight down the real cut line.
   const T=(y)=>`translate3d(${(295.86+(y-180)*(-0.2143046)).toFixed(2)}px, ${y}px, 0px) rotate(-12.1deg)`;
   add(knife,[
@@ -1961,7 +1954,7 @@ async function startCakeCutShowcase(){
   add(hint,[{opacity:0},{opacity:1}],{duration:420,delay:CAKE_FINAL_CAPTION_DELAY+360,easing:'ease'});
   state.phase='cutting';
   state.timers.push(setTimeout(()=>{ if(!state.active)return; overlay.dataset.state='sliced'; state.phase='sliced'; },CAKE_SLICE_DELAY+CAKE_SLICE_DURATION-80));
-  state.timers.push(setTimeout(()=>{ if(!state.active)return; overlay.dataset.state='done'; state.phase='done'; const h=pages[6].querySelector('.cake-candle-hint'); if(h) h.innerHTML='<span class="cake-hint-spark">✦</span> 切好啦，第一块留给你 ✨ <span class="cake-hint-spark">✦</span>'; },CAKE_FINAL_CAPTION_DELAY));
+  state.timers.push(setTimeout(()=>{ if(!state.active)return; overlay.dataset.state='done'; state.phase='done'; },CAKE_FINAL_CAPTION_DELAY));
   state.timers.push(setTimeout(finishCakeCutShowcase, CAKE_FINISH_MS));
 }
 function finishCakeCutShowcase(){

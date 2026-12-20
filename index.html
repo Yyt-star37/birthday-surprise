@@ -7,6 +7,19 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="一份为你准备的生日互动惊喜">
 <style>
+  /* ============================================================
+     Motion system — informed by Emil Kowalski's design engineering skills
+     (emilkowalski/skills: emil-design-eng, animate, choreograph,
+     animation-performance, review-animations).
+     Curves are the documented tokens from those skills, not eyeballed.
+     ============================================================ */
+  :root{
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);      /* strong ease-out: enter / feedback */
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);  /* strong ease-in-out: on-screen movement */
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);   /* iOS-like drawer settle */
+    --press-dur: 140ms;
+    --hover-dur: 180ms;
+  }
   *{ margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body{ width:100%; height:100%; overflow:hidden; }
   body{
@@ -14,70 +27,133 @@
     background:#241f2a;
     display:flex; align-items:center; justify-content:center;
     user-select:none; -webkit-user-select:none;
+    overscroll-behavior:none;
   }
   #stage{
     position:relative; width:min(100%, calc(100vh * 0.748)); height:min(100%, calc(100vw / 0.748));
     margin:0 auto;
     overflow:hidden; background:#1a1520;
+    isolation:isolate;
   }
+
+  /* Pages are intentionally NOT animated by CSS transitions any more.
+     Each scene change is choreographed by motion.js using the Web Animations API:
+     transform / opacity / clip-path only, interruptible, with a reduced-motion crossfade. */
   .page{
     position:absolute; inset:0;
-    transition:transform .6s cubic-bezier(.4,0,.2,1), opacity .6s ease;
-    will-change:transform,opacity; background-size:cover; background-position:center; background-repeat:no-repeat;
+    opacity:0; pointer-events:none; transform:none;
+    backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    background-size:cover; background-position:center; background-repeat:no-repeat;
   }
-  .page.hidden-up{ transform:translateY(-100%); opacity:0; pointer-events:none; }
-  .page.hidden-down{ transform:translateY(100%); opacity:0; pointer-events:none; }
-  .page.active{ transform:translateY(0); opacity:1; }
+  .page.active{ opacity:1; pointer-events:auto; }
+  .page.hidden-up, .page.hidden-down{ opacity:0; pointer-events:none; }
+  /* 隐藏页不再用 translateY 移出屏幕，因此必须显式屏蔽它们所有可交互子元素（贴纸/箭头/热区）的命中测试，
+     否则透明但仍在原位的贴纸会拦截真实鼠标与触屏事件。离场动画播放中的旧页同样不可点击。 */
+  .page:not(.active), .page:not(.active) *{ pointer-events:none !important; }
 
   /* 透明点击热区（机关开关，不生成可见按钮） */
-  .hit-zone{ position:absolute; background:transparent; border:none; cursor:pointer; z-index:45; }
+  .hit-zone{ position:absolute; background:transparent; border:none; cursor:pointer; z-index:45; border-radius:16px; touch-action:manipulation; }
+  .hit-zone:focus-visible{ outline:2px dashed rgba(94,62,58,.72); outline-offset:-5px; }
 
-  /* 翻页箭头：成对出现，右下=下一页，左下=上一页，低调半透明 */
+  /* 翻页箭头：成对出现；按压有即时反馈，悬停只给精确指针，触屏不会粘住 hover */
   .nav-arrow{
     position:absolute; bottom:16px; width:42px; height:42px; border-radius:50%;
-    background:rgba(0,0,0,.22); border:none; cursor:pointer;
+    background:rgba(0,0,0,.22); border:none; cursor:pointer; padding:0;
     display:flex; align-items:center; justify-content:center; z-index:50;
-    animation:none;
+    touch-action:manipulation; -webkit-appearance:none; appearance:none;
+    transition: transform var(--press-dur) var(--ease-out),
+                background-color var(--hover-dur) ease,
+                box-shadow var(--hover-dur) ease;
   }
   .nav-arrow.next{ right:14px; }
   .nav-arrow.prev{ left:14px; }
   .nav-arrow::after{ content:""; width:11px; height:11px; border-right:2.5px solid rgba(255,255,255,.92); border-bottom:2.5px solid rgba(255,255,255,.92); }
   .nav-arrow.next::after{ transform:rotate(-45deg) translateX(-2px); }
   .nav-arrow.prev::after{ transform:rotate(135deg) translateX(-2px); }
-  .nav-arrow:active{ background:rgba(0,0,0,.4); }
+  .nav-arrow:active{
+    background:rgba(0,0,0,.42); transform:scale(.93);
+    transition-duration:100ms, var(--hover-dur), var(--hover-dur);
+  }
+  .nav-arrow:focus-visible{ outline:2px solid rgba(255,255,255,.95); outline-offset:2px; }
 
   .hint{ position:absolute; color:rgba(255,255,255,.95); font-size:14px; text-align:center; letter-spacing:1px; z-index:44; pointer-events:none; text-shadow:0 1px 4px rgba(0,0,0,.5); }
 
-  /* 贴纸拖拽（衣服 / 水果通用） */
+  /* 贴纸拖拽（衣服 / 水果通用）：拿起时轻微放大上浮，像真的从纸上捏起一张贴纸 */
   .sticker-layer{ position:absolute; inset:0; pointer-events:none; z-index:30; }
-  .sticker{ position:absolute; pointer-events:auto; cursor:grab; }
+  .sticker{ position:absolute; pointer-events:auto; cursor:grab; touch-action:none; -webkit-user-drag:none; }
   .sticker:active{ cursor:grabbing; }
-  .sticker img{ width:100%; height:100%; display:block; pointer-events:none; }
+  .sticker img{
+    width:100%; height:100%; display:block; pointer-events:none; -webkit-user-drag:none;
+    transform-origin:50% 60%;
+    transition: transform var(--hover-dur) var(--ease-out), filter var(--hover-dur) ease;
+  }
+  .sticker.is-dragging{ cursor:grabbing; z-index:55; }
+  .sticker.is-dragging img{
+    transform:translate3d(0,-4px,0) scale(1.075) rotate(-2deg);
+    filter:drop-shadow(0 12px 12px rgba(72,38,34,.28));
+  }
 
-  /* 人物身上的穿着区（记忆换装：穿到人物身上的衣服） */
+  /* 人物身上的穿着区（记忆换装：穿到哪就是哪，跨页保持位置） */
   .outfit-layer{ position:absolute; inset:0; pointer-events:none; z-index:28; }
   .outfit{ position:absolute; transform:translate(-50%,-50%); pointer-events:none; }
   .outfit img{ width:100%; height:100%; display:block; filter:drop-shadow(0 1px 2px rgba(0,0,0,.18)); }
 
-  /* 许愿输入框 */
+  /* 许愿输入层：显隐由 JS 的 WAAPI 编排，保留 .show 作为状态类 */
   #wishOverlay{ position:absolute; inset:0; background:rgba(8,7,18,.97); display:none; align-items:center; justify-content:center; flex-direction:column; z-index:100; padding:34px; }
   #wishOverlay.show{ display:flex; }
-  #wishOverlay .w-title{ color:#FFD9E8; font-size:24px; letter-spacing:3px; margin-bottom:24px; }
-  #wishOverlay textarea{ width:100%; height:140px; border:none; border-radius:16px; resize:none; padding:16px; font-size:17px; font-family:inherit; line-height:1.6; background:rgba(255,255,255,.08); color:#fff; outline:none; border:1.5px solid rgba(255,217,232,.4); }
+  #wishOverlay .w-title{ color:#FFD9E8; font-size:24px; letter-spacing:3px; margin-bottom:24px; text-align:center; }
+  #wishOverlay textarea{
+    width:100%; height:140px; border:none; border-radius:16px; resize:none; padding:16px; font-size:17px; font-family:inherit; line-height:1.6;
+    background:rgba(255,255,255,.08); color:#fff; outline:none; border:1.5px solid rgba(255,217,232,.4);
+    transition: border-color var(--hover-dur) ease, background-color var(--hover-dur) ease, box-shadow var(--hover-dur) ease;
+  }
   #wishOverlay textarea::placeholder{ color:rgba(255,255,255,.35); }
-  .w-submit{ margin-top:20px; background:linear-gradient(135deg,#FFB199,#FF8FB1); color:#fff; font-size:17px; padding:13px 40px; border-radius:999px; border:none; cursor:pointer; letter-spacing:3px; }
+  #wishOverlay textarea:focus{ border-color:rgba(255,217,232,.9); background-color:rgba(255,255,255,.11); box-shadow:0 0 0 4px rgba(255,143,177,.14); }
+  .w-submit{
+    margin-top:20px; background:linear-gradient(135deg,#FFB199,#FF8FB1); color:#fff; font-size:17px; padding:13px 40px; border-radius:999px; border:none; cursor:pointer; letter-spacing:3px;
+    touch-action:manipulation; -webkit-appearance:none; appearance:none;
+    box-shadow:0 6px 18px rgba(255,143,177,.22);
+    transition: transform var(--press-dur) var(--ease-out), box-shadow var(--hover-dur) ease, filter var(--hover-dur) ease;
+  }
+  .w-submit:active{ transform:scale(.95); box-shadow:0 3px 10px rgba(255,143,177,.2); transition-duration:100ms, var(--hover-dur), var(--hover-dur); }
+  .w-submit:focus-visible{ outline:2px solid #FFD9E8; outline-offset:3px; }
 
-  /* 礼物 */
+  /* 礼物：不再从小尺寸凭空出现，也不使用粗放的全局过渡；由 WAAPI 分阶段编排 */
   .sheep-zone{ position:absolute; pointer-events:auto; cursor:pointer; z-index:32; background:transparent; border:none; }
-  .gift-pop{ position:absolute; pointer-events:none; z-index:35; animation:giftpop .9s cubic-bezier(.2,.7,.3,1.25) forwards; }
-  .gift-pop img{ width:100%; height:100%; display:block; filter:drop-shadow(0 4px 8px rgba(0,0,0,.3)); }
-  @keyframes giftpop{ 0%{ transform:scale(0) translateY(0); opacity:0;} 55%{ transform:scale(1.15) translateY(-45px); opacity:1;} 100%{ transform:scale(1) translateY(-75px); opacity:1;} }
-  .giftbox{ position:absolute; z-index:33; transition:transform .5s ease, opacity .5s ease; }
+  .giftbox{ position:absolute; z-index:33; pointer-events:none; transform-origin:50% 58%; }
+  .giftbox svg{ width:100%; height:100%; display:block; filter:drop-shadow(0 10px 14px rgba(95,42,68,.26)); }
+  .gift-pop{ position:absolute; pointer-events:none; z-index:35; display:flex; align-items:center; justify-content:center; width:150px; height:150px; font-size:60px; line-height:1; transform-origin:50% 55%; }
 
   #fireworks{ position:absolute; inset:0; width:100%; height:100%; display:block; z-index:60; cursor:pointer; }
 
-  .toast{ position:absolute; top:44%; left:50%; transform:translate(-50%,-50%) scale(.8); background:rgba(0,0,0,.78); color:#fff; padding:14px 26px; border-radius:14px; font-size:16px; letter-spacing:1px; opacity:0; pointer-events:none; transition:all .3s ease; z-index:120; text-align:center; }
-  .toast.show{ opacity:1; transform:translate(-50%,-50%) scale(1); }
+  /* Toast：只过渡 opacity 与 transform；进场略慢、退场更快（非对称） */
+  .toast{
+    position:absolute; top:44%; left:50%; transform:translate(-50%,-42%) scale(.94);
+    background:rgba(22,15,28,.84); color:#fff; padding:14px 26px; border-radius:999px; font-size:16px; letter-spacing:1px;
+    opacity:0; pointer-events:none; z-index:120; text-align:center; white-space:nowrap;
+    box-shadow:0 10px 30px rgba(10,5,20,.24), inset 0 0 0 1px rgba(255,255,255,.08);
+    -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+    transition: opacity 160ms var(--ease-out), transform 200ms var(--ease-out);
+  }
+  .toast.show{
+    opacity:1; transform:translate(-50%,-50%) scale(1);
+    transition: opacity 220ms ease, transform 320ms var(--ease-drawer);
+  }
+
+  /* Hover 动效只在真正支持悬停的精确指针设备上启用，避免触摸屏点按后“粘住”放大态 */
+  @media (hover: hover) and (pointer: fine){
+    .nav-arrow:hover:not(:active){ transform:scale(1.06); background:rgba(0,0,0,.34); box-shadow:0 4px 14px rgba(0,0,0,.18); }
+    .w-submit:hover:not(:active){ transform:translateY(-1px) scale(1.015); filter:brightness(1.035); box-shadow:0 9px 24px rgba(255,143,177,.3); }
+    .sticker:hover:not(.is-dragging) img{ transform:translate3d(0,-2px,0) scale(1.045); filter:drop-shadow(0 6px 7px rgba(72,38,34,.22)); }
+  }
+
+  /* 减少动态：移除位移、缩放和弹跳，保留颜色/不透明度过渡帮助理解状态 */
+  @media (prefers-reduced-motion: reduce){
+    .nav-arrow, .w-submit, .toast{ transition-duration:1ms !important; }
+    .nav-arrow:active, .nav-arrow:hover, .w-submit:active, .w-submit:hover{ transform:none !important; }
+    .sticker img, .sticker:hover img, .sticker.is-dragging img{ transform:none !important; filter:none !important; }
+    .toast, .toast.show{ transform:translate(-50%,-50%) !important; transition:opacity 180ms ease !important; }
+  }
 </style>
 </head>
 <body>
@@ -120,20 +196,22 @@ function toast(msg, ms){
 
 let currentPage = 0;
 const pages = [];
-function goTo(i){
+function goTo(i, opts){
   if(i < 0 || i >= pages.length) return;
+  const from = currentPage;
+  const firstPaint = !pages.some(p=>p.classList.contains('active'));
   currentPage = i;
-  pages.forEach((p,idx)=>{
-    p.classList.remove('active','hidden-up','hidden-down');
-    if(idx === i){ p.classList.add('active'); }
-    else if(idx < i){ p.classList.add('hidden-up'); }
-    else { p.classList.add('hidden-down'); }
-  });
+  if(firstPaint || from === i){
+    activatePages(i);
+  } else {
+    // Choreographed, interruptible scene change (see PAGE_MOTION below).
+    motionTransition(from, i, opts);
+  }
   // 烟花在真正翻到终章时才开始燃放（而不是页面初始化时在后台提前放完）
   if(i === 12 && pages[i] && pages[i]._startFireworks) pages[i]._startFireworks();
 }
-function next(){ goTo(currentPage+1); }
-function prev(){ goTo(currentPage-1); }
+function next(opts){ goTo(currentPage+1, opts); }
+function prev(opts){ goTo(currentPage-1, opts); }
 
 function newPage(bgKey){
   const p = document.createElement('div');
@@ -150,6 +228,7 @@ function addNav(page, opts){
   opts = opts || {};
   if(opts.next !== false){
     const n = document.createElement('button');
+    n.type = 'button'; n.setAttribute('aria-label','下一页');
     n.className = 'nav-arrow next';
     if(opts.nextLeft !== undefined){ n.style.left = opts.nextLeft; n.style.right = 'auto'; }
     if(opts.nextBottom !== undefined){ n.style.bottom = opts.nextBottom; }
@@ -158,6 +237,7 @@ function addNav(page, opts){
   }
   if(opts.prev !== false){
     const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('aria-label','上一页');
     b.className = 'nav-arrow prev';
     if(opts.prevLeft !== undefined){ b.style.left = opts.prevLeft; }
     if(opts.prevBottom !== undefined){ b.style.bottom = opts.prevBottom; }
@@ -180,6 +260,7 @@ function addHit(page, left, top, width, height, fn){
 /* ================= 记忆换装（拖到哪就是哪，跨页保持位置） ================= */
 // 已穿衣服：key -> {left, top, w}（百分比，相对页面）
 const worn = {};
+let freshlyWornKey = null; // 仅用于给“刚穿上”的那一件一次落位回弹，不进入持久状态
 // 各部位"穿上"的默认位置（点击衣服时先穿到这里，之后可拖拽微调）
 // 人物实测：头顶y40.6% 肩y54.6% 腰y62% 膝盖y70.5% 脚底y80.4% 躯干中心x19%
 const DEFAULT_SPOT = {
@@ -223,7 +304,9 @@ function renderDressPage(page, pageNo){
   // 2) 已穿的衣服（跨类别），渲染在记录的精确位置与尺寸
   for(const key in worn){
     const s = worn[key];
-    makeStickerEl(key, s.w, s.left, s.top, layer, true);
+    const el = makeStickerEl(key, s.w, s.left, s.top, layer, true);
+    // 轻点穿上时给这一件一点柔软的落位反馈；拖动落下时它已经跟着手指到位，无需再弹
+    if(key === freshlyWornKey && page.classList.contains('active')) animateWornLanding(el);
   }
 }
 
@@ -260,7 +343,9 @@ function wearItem(key){
   // 穿上时保持衣服原始尺寸（衣柜里的 w），位置用该部位默认位置
   const w = (cfg.w != null) ? cfg.w : spot.w;
   worn[key] = { left:spot.left, top:spot.top, w: w };
+  freshlyWornKey = key;
   DRESS_PAGES.forEach(pn=>renderDressPage(pages[pn-1], pn));
+  freshlyWornKey = null;
 }
 
 /* 通用拖拽（带 onDrop 回调） */
@@ -272,6 +357,7 @@ function makeDraggable(el, onDrop){
     sx = t.clientX; sy = t.clientY;
     sl = el.offsetLeft; st = el.offsetTop;
     el.style.cursor = 'grabbing';
+    el.classList.add('is-dragging');
   };
   const onMove = (e)=>{
     if(!dragging) return;
@@ -287,6 +373,7 @@ function makeDraggable(el, onDrop){
   const onEnd = ()=>{
     if(!dragging) return;
     dragging = false; el.style.cursor = 'grab';
+    el.classList.remove('is-dragging');
     // 松手事件来自整页：只处理本次真正拖动的那一张贴纸
     if(moved && onDrop) onDrop();
   };
@@ -296,6 +383,7 @@ function makeDraggable(el, onDrop){
   window.addEventListener('touchmove', onMove, {passive:false});
   window.addEventListener('mouseup', onEnd);
   window.addEventListener('touchend', onEnd);
+  window.addEventListener('touchcancel', onEnd);
 }
 
 /* 水果拖拽（做蛋糕页，无限材料模式，见 addFruitSticker） */
@@ -333,6 +421,7 @@ function addFruitSticker(layer, key, cfg){
     sx = t.clientX; sy = t.clientY;
     sl = el.offsetLeft; st = el.offsetTop;
     el.style.cursor = 'grabbing';
+    el.classList.add('is-dragging');
   };
   const onMove = (e)=>{
     if(!dragging) return;
@@ -349,10 +438,12 @@ function addFruitSticker(layer, key, cfg){
     if(!dragging) return;
     dragging = false;
     el.style.cursor = 'grab';
-    // 拖离原位后，在原位补一个新的（无限供应）
+    el.classList.remove('is-dragging');
+    // 拖离原位后，在原位补一个新的（无限供应），新的一份轻轻“放回”原位
     if(moved){
       moved = false;
-      addFruitSticker(layer, key, cfg);
+      const fresh = addFruitSticker(layer, key, cfg);
+      animateFruitRefill(fresh);
     }
   };
   el.addEventListener('mousedown', onStart);
@@ -361,6 +452,8 @@ function addFruitSticker(layer, key, cfg){
   window.addEventListener('touchmove', onMove, {passive:false});
   window.addEventListener('mouseup', onEnd);
   window.addEventListener('touchend', onEnd);
+  window.addEventListener('touchcancel', onEnd);
+  return el;
 }
 
 /* ================= 页1 封面：整页点击翻页 ================= */
@@ -427,10 +520,46 @@ function buildCh3Wish(){
 }
 
 function showWishOverlay(){
-  document.getElementById('wishOverlay').classList.add('show');
+  const overlay = document.getElementById('wishOverlay');
+  if(!overlay) return;
+  if(overlay._hideAnim){ overlay._hideAnim.cancel(); overlay._hideAnim = null; }
+  if(overlay._showAnims){ overlay._showAnims.forEach(a=>{ try{ a.cancel(); }catch(e){} }); overlay._showAnims = null; }
+  overlay.style.pointerEvents = '';
+  overlay.classList.add('show');
+  if(typeof overlay.animate !== 'function') return;
+  const reduce = motionReduced();
+  // Backdrop: cheap 220ms opacity fade. Content: one coordinated rise, small importance-based stagger (0 / 45 / 90ms).
+  const entering = [overlay.animate([{opacity:0},{opacity:1}], {duration:reduce ? 160 : 220, easing:MOTION_EASE.out})];
+  if(!reduce){
+    [
+      [overlay.querySelector('.w-title'), 0, 300, 12],
+      [overlay.querySelector('textarea'), 45, 330, 16],
+      [overlay.querySelector('.w-submit'), 90, 330, 12]
+    ].forEach(([el, delay, duration, dy])=>{
+      if(!el) return;
+      entering.push(el.animate([
+        {transform:`translate3d(0,${dy}px,0) scale(.98)`, opacity:0},
+        {transform:'translate3d(0,0,0) scale(1)', opacity:1}
+      ], {duration, delay, easing:MOTION_EASE.out, fill:'both'}));
+    });
+  }
+  overlay._showAnims = entering;
 }
 function hideWishOverlay(){
-  document.getElementById('wishOverlay').classList.remove('show');
+  const overlay = document.getElementById('wishOverlay');
+  if(!overlay || !overlay.classList.contains('show')) return;
+  overlay.style.pointerEvents = 'none';
+  if(overlay._showAnims){ overlay._showAnims.forEach(a=>{ try{ a.cancel(); }catch(e){} }); overlay._showAnims = null; }
+  const finish = ()=>{ overlay.classList.remove('show'); overlay.style.pointerEvents = ''; };
+  if(typeof overlay.animate !== 'function'){ finish(); return; }
+  const anim = overlay.animate([{opacity:1},{opacity:0}], {duration:motionReduced() ? 120 : 170, easing:MOTION_EASE.out, fill:'both'});
+  overlay._hideAnim = anim;
+  anim.onfinish = ()=>{
+    if(overlay._hideAnim !== anim) return;
+    overlay._hideAnim = null;
+    finish();
+    try{ anim.cancel(); }catch(e){}
+  };
 }
 
 /* ================= 页10 第四章标题：点三只小羊 ================= */
@@ -459,8 +588,8 @@ function openGift(idx){
   if(openedGifts.includes(idx) || giftBusy) return;
   openedGifts.push(idx);
   giftBusy = true;
-  // 跳到开盲盒页（第11页 = pages[10]）
-  goTo(10);
+  // 跳到开盲盒页（第11页 = pages[10]），转场从刚被点的那只小羊身旁绽放
+  goTo(10, { origin:{ x:[0.30, 0.50, 0.70][idx], y:0.82 } });
   showGiftInPage(pages[10], idx, ()=>{
     giftBusy = false;
     // 三个都开完 → 直接进入最后一章（烟花）
@@ -483,10 +612,12 @@ function buildCh4Gift(){
   p.appendChild(back);
 }
 
-/* 在开盲盒页播放一个礼物的开盒动画，完成后回调 done */
+/* 在开盲盒页播放一个礼物的开盒动画，完成后回调 done。
+   节奏：先轻轻出现（scale .9→1，不凭空出现）→ 蓄力鼓起 → 盒子“噗”地消失 → 礼物带着小幅回弹上浮。 */
 function showGiftInPage(page, idx, done){
   const gift = GIFTS[idx];
   page.querySelectorAll('.giftbox,.gift-pop').forEach(el=>el.remove());
+  const reduce = motionReduced();
 
   const box = document.createElement('div');
   box.className = 'giftbox';
@@ -501,24 +632,41 @@ function showGiftInPage(page, idx, done){
   </svg>`;
   page.appendChild(box);
 
-  setTimeout(()=>{
-    box.style.transform = 'translate(-50%,-50%) scale(1.15)';
-    setTimeout(()=>{
-      box.style.opacity = '0.2';
-      const pop = document.createElement('div');
-      pop.className = 'gift-pop';
-      pop.style.width = '150px'; pop.style.height = '150px';
-      pop.style.left = '50%'; pop.style.top = '50%';
-      pop.style.transform = 'translate(-50%,-50%)';
-      pop.innerHTML = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:60px;">\ud83c\udf81</div>`;
-      page.appendChild(pop);
-      setTimeout(()=>{
-        toast(`\u662f\u300c${gift.name}\u300d\u5440 \ud83c\udf89`, 1600);
-      }, 300);
-      // 开盒动画结束后回调（决定回小羊页 or 进最后一章）
-      setTimeout(()=>{ if(done) done(); }, 1400);
-    }, 400);
-  }, 300);
+  const pop = document.createElement('div');
+  pop.className = 'gift-pop';
+  pop.style.left = '50%'; pop.style.top = '50%';
+  pop.style.transform = 'translate(-50%,-50%)';
+  pop.textContent = '\ud83c\udf81';
+  page.appendChild(pop);
+
+  if(typeof box.animate === 'function'){
+    if(reduce){
+      // No bounce or travel: gentle opacity breaths only.
+      box.animate([
+        {opacity:0, offset:0}, {opacity:1, offset:.2}, {opacity:1, offset:.68}, {opacity:0, offset:.86}
+      ], {duration:900, easing:'ease', fill:'both'});
+      pop.animate([{opacity:0},{opacity:1}], {duration:240, delay:520, easing:MOTION_EASE.out, fill:'both'});
+    } else {
+      box.animate([
+        {transform:'translate(-50%,-50%) scale(.9) rotate(-3deg)', opacity:0, offset:0, easing:MOTION_EASE.out},
+        {transform:'translate(-50%,-50%) scale(1.06) rotate(1.5deg)', opacity:1, offset:.24, easing:MOTION_EASE.inOut},
+        {transform:'translate(-50%,-50%) scale(1) rotate(0deg)', opacity:1, offset:.42, easing:MOTION_EASE.inOut},
+        {transform:'translate(-50%,-50%) scale(1.16) rotate(-2.5deg)', opacity:1, offset:.68, easing:MOTION_EASE.out},
+        {transform:'translate(-50%,-50%) scale(1.04) rotate(5deg)', opacity:0, offset:.86, easing:'linear'},
+        {transform:'translate(-50%,-50%) scale(1.02) rotate(6deg)', opacity:0, offset:1}
+      ], {duration:900, easing:'linear', fill:'both'});
+      pop.animate([
+        {transform:'translate(-50%,-50%) translateY(18px) scale(.9) rotate(-9deg)', opacity:0, offset:0, easing:MOTION_EASE.out},
+        {transform:'translate(-50%,-50%) translateY(-40px) scale(1.08) rotate(4deg)', opacity:1, offset:.46, easing:MOTION_EASE.inOut},
+        {transform:'translate(-50%,-50%) translateY(-76px) scale(1) rotate(-2deg)', opacity:1, offset:.78, easing:MOTION_EASE.out},
+        {transform:'translate(-50%,-50%) translateY(-86px) scale(1.03) rotate(0deg)', opacity:1, offset:1}
+      ], {duration:1050, delay:520, easing:'linear', fill:'both'});
+    }
+  }
+
+  // Name the gift as the surprise lands; give the moment room to breathe before moving on.
+  setTimeout(()=>{ toast(`\u662f\u300c${gift.name}\u300d\u5440 \ud83c\udf89`, 1600); }, 940);
+  setTimeout(()=>{ if(done) done(); }, reduce ? 1700 : 1950);
 }
 
 /* ================= 页12 第五章标题：点中心 ================= */
@@ -595,11 +743,387 @@ function initFireworks(canvas){
     if(showStarted) return;
     showStarted = true;
     resize();
+    // 尊重系统的“减少动态效果”设置：不自动燃放；访客仍可主动点击画布放烟花
+    if(motionReduced()) return;
     setTimeout(()=>{ explode(canvas.width*0.3, canvas.height*0.3); }, 400);
     setTimeout(()=>{ explode(canvas.width*0.7, canvas.height*0.25); }, 800);
     setTimeout(()=>{ explode(canvas.width*0.5, canvas.height*0.4); }, 1200);
   };
   tick();
+}
+
+/* ============================================================================
+   PAGE MOTION — a small choreography engine built on the Web Animations API.
+   Philosophy & exact curve tokens: emilkowalski/skills (emil-design-eng, animate,
+   choreograph, animation-performance, review-animations).
+
+   • Story pages are a rare, first-time experience, so the delight budget is
+     spent on scene changes; controls keep fast 100–180ms feedback.
+   • Only transform / opacity / clip-path are animated (GPU-friendly).
+   • Every forward scene has its own entrance & exit that fit the artwork:
+     book cover → wardrobe slide → lookbook cards → silk wipe → paper lift →
+     bake-origin expand → stage curtains → mail pop → confetti rise → sheep-origin
+     bloom → night iris → dolly-through. Going back plays the same path in reverse.
+   • WAAPI keeps animations in the browser compositor and lets us snapshot the
+     current visual state when a visitor taps again mid-flight, so motion is
+     interruptible instead of stacking or snapping.
+   • prefers-reduced-motion: crossfade only, no transforms, no delays.
+   ============================================================================ */
+const MOTION_EASE = Object.freeze({
+  out:    'cubic-bezier(0.23, 1, 0.32, 1)',
+  inOut:  'cubic-bezier(0.77, 0, 0.175, 1)',
+  drawer: 'cubic-bezier(0.32, 0.72, 0, 1)'
+});
+const MOTION_FULL_CLIP = 'inset(0% 0% 0% 0%)';
+const motionReduceMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches:false };
+function motionReduced(){ return !!motionReduceMQ.matches; }
+
+/* Each edge id is the lower page index it leaves from (0 → 1 is id 0).
+   outZ / inZ decide who is on top while both are on stage. */
+const PAGE_MOTION = {
+  /* 01 cover → 第一章：像翻开一本立体贺卡书的封面 */
+  0: {
+    name:'cover-open', outZ:6, inZ:4,
+    out:{ origin:'left center', duration:640, easing:MOTION_EASE.inOut, keyframes:[
+      { transform:'perspective(1400px) rotateY(0deg)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:0 },
+      { transform:'perspective(1400px) rotateY(-96deg)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:.72 },
+      { transform:'perspective(1400px) rotateY(-112deg)', opacity:0, clipPath:MOTION_FULL_CLIP, offset:1 }
+    ]},
+    in:{ origin:'center center', duration:620, easing:MOTION_EASE.drawer, keyframes:[
+      { transform:'translate3d(2.2%,1%,0) scale(.94)', opacity:.5, clipPath:MOTION_FULL_CLIP, offset:0 },
+      { transform:'translate3d(0%,0%,0) scale(1.012)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:.74 },
+      { transform:'translate3d(0%,0%,0) scale(1)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:1 }
+    ]}
+  },
+  /* 02 欢迎页 → 上衣：横向推开衣柜，代替原来所有页面都上下滑 */
+  1: {
+    name:'wardrobe-slide', outZ:3, inZ:4,
+    out:{ duration:520, easing:MOTION_EASE.inOut, keyframes:[
+      { transform:'translate3d(0%,0%,0) scale(1)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:0 },
+      { transform:'translate3d(-26%,0%,0) scale(.965)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:1 }
+    ]},
+    in:{ duration:520, easing:MOTION_EASE.drawer, keyframes:[
+      { transform:'translate3d(100%,0%,0) scale(1.015)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:0 },
+      { transform:'translate3d(0%,0%,0) scale(1)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:1 }
+    ]}
+  },
+  /* 03 上衣 → 下装：像把一张新的穿搭卡从右边推进来，旧的卡片被整张拂到左边
+     （两页在重叠期间保持不透明：实拍感来自真正的位移和旋转，而不是半透明叠影发灰） */
+  2: {
+    name:'lookbook-swing', outZ:4, inZ:3,
+    out:{ duration:500, easing:MOTION_EASE.inOut, keyframes:[
+      { transform:'translate3d(0%,0%,0) rotate(0deg) scale(1)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:0 },
+      { transform:'translate3d(-68%,-1.5%,0) rotate(-5.5deg) scale(.94)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:.62 },
+      { transform:'translate3d(-108%,-2%,0) rotate(-9deg) scale(.94)', opacity:0, clipPath:MOTION_FULL_CLIP, offset:1 }
+    ]},
+    in:{ duration:540, easing:MOTION_EASE.drawer, keyframes:[
+      { transform:'translate3d(76%,2%,0) rotate(3.8deg) scale(.92)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:0 },
+      { transform:'translate3d(0%,0%,0) rotate(0deg) scale(1)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:1 }
+    ]}
+  },
+  /* 04 下装 → 饰品：丝带般的擦除揭示，右侧先亮起来 */
+  3: {
+    name:'silk-wipe', outZ:3, inZ:4,
+    out:{ duration:560, easing:MOTION_EASE.inOut, keyframes:[
+      { transform:'translate3d(0%,0%,0) scale(1)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:0 },
+      { transform:'translate3d(-10%,0%,0) scale(.955)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:1 }
+    ]},
+    in:{ duration:560, easing:MOTION_EASE.inOut, keyframes:[
+      { transform:'translate3d(10%,0%,0) scale(1.025)', opacity:1, clipPath:'inset(0% 0% 0% 100%)', offset:0 },
+      { transform:'translate3d(0%,0%,0) scale(1)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:1 }
+    ]}
+  },
+  /* 05 饰品 → 烘焙章标题：一张新的烘焙纸从下方整张托上来，旧页在它后面轻轻让开，微微回正 */
+  4: {
+    name:'paper-rise', outZ:3, inZ:4,
+    out:{ duration:520, easing:MOTION_EASE.inOut, keyframes:[
+      { transform:'translate3d(0%,0%,0) rotate(0deg) scale(1)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:0 },
+      { transform:'translate3d(-4%,-8%,0) rotate(-1.2deg) scale(.965)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:1 }
+    ]},
+    in:{ duration:560, easing:MOTION_EASE.drawer, keyframes:[
+      { transform:'translate3d(0%,104%,0) rotate(2.2deg) scale(.975)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:0 },
+      { transform:'translate3d(0%,-.8%,0) rotate(-.25deg) scale(1.006)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:.72 },
+      { transform:'translate3d(0%,0%,0) rotate(0deg) scale(1)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:1 }
+    ]}
+  },
+  /* 06 点「开启烘焙」→ 蛋糕页：像烤箱里的暖光，从被点的黄色吊牌处呈圆形向外绽放（origin-aware，不透明揭示） */
+  5: {
+    name:'bake-origin', outZ:3, inZ:4,
+    out:{ duration:580, easing:MOTION_EASE.inOut, keyframes:[
+      { transform:'translate3d(0%,0%,0) scale(1)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:0 },
+      { transform:'translate3d(0%,1%,0) scale(.965)', opacity:.78, clipPath:MOTION_FULL_CLIP, offset:1 }
+    ]},
+    in:{ origin:opts=>motionPointOrigin(opts,{x:.23,y:.35}), duration:580, easing:MOTION_EASE.inOut, keyframes:[
+      { transform:'translate3d(0%,0%,0) rotate(-1.2deg) scale(.94)', opacity:1, clipPath:'circle(0% at 23% 35%)', offset:0 },
+      { transform:'translate3d(0%,0%,0) rotate(0deg) scale(1)', opacity:1, clipPath:'circle(150% at 23% 35%)', offset:1 }
+    ]}
+  },
+  /* 07 蛋糕页 → 兔子章标题：舞台幕布从中间向两侧拉开 */
+  6: {
+    name:'stage-curtain', outZ:3, inZ:4,
+    out:{ duration:560, easing:MOTION_EASE.inOut, keyframes:[
+      { transform:'translate3d(0%,0%,0) scale(1)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:0 },
+      { transform:'translate3d(0%,0%,0) scale(.965)', opacity:.52, clipPath:MOTION_FULL_CLIP, offset:1 }
+    ]},
+    in:{ duration:580, easing:MOTION_EASE.drawer, keyframes:[
+      { transform:'translate3d(0%,0%,0) scale(1.025)', opacity:1, clipPath:'inset(0% 50% 0% 50%)', offset:0 },
+      { transform:'translate3d(0%,0%,0) scale(1)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:1 }
+    ]}
+  },
+  /* 08 兔子标题 → 邮筒：像一封信从下方整张弹出来，带小小的回弹；蓝色兔子页在它后面轻轻让位 */
+  7: {
+    name:'mail-pop', outZ:3, inZ:4,
+    out:{ duration:520, easing:MOTION_EASE.inOut, keyframes:[
+      { transform:'translate3d(0%,0%,0) rotate(0deg) scale(1)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:0 },
+      { transform:'translate3d(0%,-8%,0) rotate(-1.5deg) scale(.955)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:1 }
+    ]},
+    in:{ duration:560, easing:MOTION_EASE.drawer, keyframes:[
+      { transform:'translate3d(0%,104%,0) rotate(2.2deg) scale(.975)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:0 },
+      { transform:'translate3d(0%,-1%,0) rotate(-.35deg) scale(1.012)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:.7 },
+      { transform:'translate3d(0%,0%,0) rotate(0deg) scale(1)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:1 }
+    ]}
+  },
+  /* 09 许愿投递后 → 第四章：粉色礼物页像一张彩纸卡片从下方整张弹起，带一点顽皮的回弹 */
+  8: {
+    name:'confetti-rise', outZ:3, inZ:4,
+    out:{ duration:520, easing:MOTION_EASE.inOut, keyframes:[
+      { transform:'translate3d(0%,0%,0) rotate(0deg) scale(1)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:0 },
+      { transform:'translate3d(0%,-7%,0) rotate(-1.2deg) scale(.958)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:1 }
+    ]},
+    in:{ duration:580, easing:MOTION_EASE.drawer, keyframes:[
+      { transform:'translate3d(0%,104%,0) rotate(-2.2deg) scale(.975)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:0 },
+      { transform:'translate3d(0%,-1.2%,0) rotate(.65deg) scale(1.018)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:.68 },
+      { transform:'translate3d(0%,0%,0) rotate(0deg) scale(1)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:1 }
+    ]}
+  },
+  /* 10 点小羊 → 开盲盒：粉色盲盒页从刚被点的那只小羊身旁呈圆形绽放（圆形中心随左/中/右小羊而变） */
+  9: {
+    name:'sheep-origin', outZ:3, inZ:4,
+    out:{ duration:520, easing:MOTION_EASE.inOut, keyframes:[
+      { transform:'translate3d(0%,0%,0) scale(1)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:0 },
+      { transform:'translate3d(0%,0%,0) scale(.965)', opacity:.75, clipPath:MOTION_FULL_CLIP, offset:1 }
+    ]},
+    in:{ origin:opts=>motionPointOrigin(opts,{x:.5,y:.82}), duration:560, easing:MOTION_EASE.inOut, keyframes:opts=>{
+      const p = (opts && opts.origin) || {x:.5,y:.82};
+      const at = (Math.max(0,Math.min(1,p.x))*100).toFixed(2)+'% '+(Math.max(0,Math.min(1,p.y))*100).toFixed(2)+'%';
+      return [
+        { transform:'translate3d(0%,0%,0) rotate(-2deg) scale(.9)', opacity:1, clipPath:`circle(0% at ${at})`, offset:0 },
+        { transform:'translate3d(0%,0%,0) rotate(.3deg) scale(1.008)', opacity:1, clipPath:`circle(78% at ${at})`, offset:.62 },
+        { transform:'translate3d(0%,0%,0) rotate(0deg) scale(1)', opacity:1, clipPath:`circle(150% at ${at})`, offset:1 }
+      ];
+    }}
+  },
+  /* 11 盲盒页 → 最后一章：白昼交给夜晚，深蓝从画面中心像瞳孔一样展开 */
+  10: {
+    name:'night-iris', outZ:3, inZ:4,
+    out:{ duration:620, easing:MOTION_EASE.inOut, keyframes:[
+      { transform:'translate3d(0%,0%,0) scale(1)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:0 },
+      { transform:'translate3d(0%,0%,0) scale(1.045)', opacity:.78, clipPath:MOTION_FULL_CLIP, offset:1 }
+    ]},
+    in:{ duration:640, easing:MOTION_EASE.inOut, keyframes:[
+      { transform:'translate3d(0%,0%,0) scale(1.035)', opacity:1, clipPath:'circle(0% at 50% 46%)', offset:0 },
+      { transform:'translate3d(0%,0%,0) scale(1)', opacity:1, clipPath:'circle(142% at 50% 46%)', offset:1 }
+    ]}
+  },
+  /* 12 最后一章标题 → 烟花终章：镜头穿过夜空，推向烟花 */
+  11: {
+    name:'dolly-through', outZ:4, inZ:5,
+    out:{ duration:560, easing:MOTION_EASE.inOut, keyframes:[
+      { transform:'translate3d(0%,0%,0) scale(1)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:0 },
+      { transform:'translate3d(-2%,0%,0) scale(1.14)', opacity:0, clipPath:MOTION_FULL_CLIP, offset:1 }
+    ]},
+    in:{ duration:640, easing:MOTION_EASE.out, keyframes:[
+      { transform:'translate3d(2%,0%,0) scale(.93)', opacity:0, clipPath:MOTION_FULL_CLIP, offset:0 },
+      { transform:'translate3d(0%,0%,0) scale(1.006)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:.62 },
+      { transform:'translate3d(0%,0%,0) scale(1)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:1 }
+    ]}
+  }
+};
+/* Non-neighbour jumps (not used by the story buttons) get a quiet generic passage. */
+const MOTION_FALLBACK = {
+  name:'passage', outZ:3, inZ:4,
+  out:{ duration:280, easing:MOTION_EASE.out, keyframes:[
+    { transform:'translate3d(0%,0%,0) scale(1)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:0 },
+    { transform:'translate3d(0%,0%,0) scale(.97)', opacity:0, clipPath:MOTION_FULL_CLIP, offset:1 }
+  ]},
+  in:{ duration:420, easing:MOTION_EASE.out, keyframes:[
+    { transform:'translate3d(0%,0%,0) scale(.96)', opacity:0, clipPath:MOTION_FULL_CLIP, offset:0 },
+    { transform:'translate3d(0%,0%,0) scale(1)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:1 }
+  ]}
+};
+function motionPointOrigin(opts, fallback){
+  const p = (opts && opts.origin) || fallback;
+  return (Math.max(0, Math.min(1, p.x)) * 100).toFixed(2) + '% ' + (Math.max(0, Math.min(1, p.y)) * 100).toFixed(2) + '%';
+}
+function motionOriginOf(def, opts){
+  if(!def.origin) return 'center center';
+  return typeof def.origin === 'function' ? def.origin(opts || {}) : def.origin;
+}
+function motionKeyframesOf(def, opts){
+  return typeof def.keyframes === 'function' ? def.keyframes(opts || {}) : def.keyframes;
+}
+function motionTiming(def, direction){
+  const t = { duration:def.duration, easing:def.easing };
+  if(direction) t.direction = direction;
+  return t;
+}
+function motionReadVisual(el){
+  const cs = getComputedStyle(el);
+  const clip = cs.clipPath && cs.clipPath !== 'none' ? cs.clipPath : MOTION_FULL_CLIP;
+  return {
+    transform: cs.transform && cs.transform !== 'none' ? cs.transform : 'translate3d(0%, 0%, 0%)',
+    opacity: Number(cs.opacity),
+    clipPath: clip
+  };
+}
+function motionSnapshotFrame(snap, offset){
+  return { transform:snap.transform, opacity:snap.opacity, clipPath:snap.clipPath, offset:offset === undefined ? 0 : offset };
+}
+function motionRestFrame(){
+  return { transform:'translate3d(0%,0%,0)', opacity:1, clipPath:MOTION_FULL_CLIP, offset:1 };
+}
+function motionCancel(el){
+  if(!el) return;
+  const anim = el._motionAnim;
+  el._motionAnim = null;
+  if(anim){ try{ anim.cancel(); }catch(e){} }
+  el.style.willChange = '';
+  el.style.transformOrigin = '';
+  el.style.zIndex = '';
+}
+function motionPlay(el, keyframes, timing){
+  if(!el || typeof el.animate !== 'function') return null;
+  let anim;
+  try{
+    anim = el.animate(keyframes, Object.assign({ fill:'both' }, timing));
+  }catch(e){
+    return null;
+  }
+  el._motionAnim = anim;
+  anim.onfinish = function(){
+    if(el._motionAnim !== anim) return;
+    el._motionAnim = null;
+    try{ anim.cancel(); }catch(e){}
+    el.style.willChange = '';
+    el.style.transformOrigin = '';
+    el.style.zIndex = '';
+  };
+  anim.oncancel = function(){
+    if(el._motionAnim === anim) el._motionAnim = null;
+  };
+  return anim;
+}
+function activatePages(index){
+  pages.forEach((p,idx)=>{
+    p.classList.remove('active','hidden-up','hidden-down');
+    if(idx === index){ p.classList.add('active'); }
+    else if(idx < index){ p.classList.add('hidden-up'); }
+    else { p.classList.add('hidden-down'); }
+  });
+}
+function motionTransition(from, to, opts){
+  const outgoing = pages[from], incoming = pages[to];
+  // Snapshot any in-flight visuals BEFORE cancelling: retarget from where the page is now.
+  const outMid = outgoing && outgoing._motionAnim ? motionReadVisual(outgoing) : null;
+  const inMid  = incoming && incoming._motionAnim ? motionReadVisual(incoming) : null;
+  pages.forEach(p=>{ if(p !== outgoing && p !== incoming) motionCancel(p); });
+  motionCancel(outgoing);
+  motionCancel(incoming);
+  activatePages(to);
+  if(!outgoing || !incoming || outgoing === incoming) return;
+
+  // Reduced motion: keep a short, comprehensible opacity crossfade; no movement, no scale, no clip.
+  if(motionReduced() || typeof outgoing.animate !== 'function'){
+    outgoing.style.willChange = 'opacity';
+    incoming.style.willChange = 'opacity';
+    motionPlay(outgoing, [{opacity:outMid ? outMid.opacity : 1},{opacity:0}], {duration:160,easing:MOTION_EASE.out});
+    motionPlay(incoming, [{opacity:inMid ? inMid.opacity : 0},{opacity:1}], {duration:200,easing:MOTION_EASE.out});
+    return;
+  }
+
+  const forwardNeighbour = to === from + 1;
+  const backwardNeighbour = to === from - 1;
+  const direction = (forwardNeighbour || backwardNeighbour) ? (forwardNeighbour ? 'forward' : 'backward') : (to > from ? 'forward' : 'backward');
+  let spec;
+  if(forwardNeighbour) spec = PAGE_MOTION[from];
+  else if(backwardNeighbour) spec = PAGE_MOTION[to];
+  else spec = MOTION_FALLBACK;
+
+  outgoing.style.willChange = 'transform, opacity';
+  incoming.style.willChange = 'transform, opacity';
+
+  // Origin-aware entrances (sheep → blind box) remember where they came from so a back navigation closes toward the same point.
+  const inOpts = direction === 'backward'
+    ? Object.assign({}, opts || {}, { origin: outgoing._motionOrigin || (opts && opts.origin) })
+    : (opts || {});
+  if(direction === 'forward' && opts && opts.origin) incoming._motionOrigin = opts.origin;
+  const outKeyframes = motionKeyframesOf(spec.out, opts || {});
+  const inKeyframes = motionKeyframesOf(spec.in, inOpts);
+
+  if(direction === 'forward'){
+    outgoing.style.zIndex = String(spec.outZ == null ? 3 : spec.outZ);
+    incoming.style.zIndex = String(spec.inZ == null ? 4 : spec.inZ);
+    outgoing.style.transformOrigin = motionOriginOf(spec.out, opts || {});
+    incoming.style.transformOrigin = motionOriginOf(spec.in, inOpts);
+    if(outMid){
+      // Continue out from the current mid-flight pose along the new scene's exit path.
+      const rest = outKeyframes.slice(1);
+      motionPlay(outgoing, [motionSnapshotFrame(outMid,0)].concat(rest.length ? rest : [{...outKeyframes[outKeyframes.length-1], offset:1}]), motionTiming(spec.out));
+    } else {
+      motionPlay(outgoing, outKeyframes, motionTiming(spec.out));
+    }
+    if(inMid){
+      // This page was still leaving from an earlier interrupted step: bring it back to rest from its current pose.
+      const restDuration = Math.max(220, Math.round(spec.in.duration * .78));
+      motionPlay(incoming, [motionSnapshotFrame(inMid,0), motionRestFrame()], {duration:restDuration, easing:spec.in.easing});
+    } else {
+      motionPlay(incoming, inKeyframes, motionTiming(spec.in));
+    }
+  } else {
+    // Reverse travel: the page that entered now leaves along its entrance path backwards;
+    // the page that left returns along its exit path backwards.
+    outgoing.style.zIndex = String(spec.inZ == null ? 4 : spec.inZ);
+    incoming.style.zIndex = String(spec.outZ == null ? 3 : spec.outZ);
+    outgoing.style.transformOrigin = motionOriginOf(spec.in, inOpts);
+    incoming.style.transformOrigin = motionOriginOf(spec.out, opts || {});
+    if(outMid){
+      // Interrupted mid-entrance: retarget from where it is to the entrance's hidden pose.
+      const hiddenPose = Object.assign({}, inKeyframes[0], {offset:1});
+      delete hiddenPose.easing;
+      motionPlay(outgoing, [motionSnapshotFrame(outMid,0), hiddenPose], {duration:Math.max(220, Math.round(spec.in.duration * .72)), easing:MOTION_EASE.out});
+    } else {
+      motionPlay(outgoing, inKeyframes, motionTiming(spec.in,'reverse'));
+    }
+    if(inMid){
+      // Interrupted while leaving: return to rest from the current faded/tilted pose.
+      motionPlay(incoming, [motionSnapshotFrame(inMid,0), motionRestFrame()], {duration:Math.max(220, Math.round(spec.out.duration * .78)), easing:MOTION_EASE.out});
+    } else {
+      motionPlay(incoming, outKeyframes, motionTiming(spec.out,'reverse'));
+    }
+  }
+}
+
+/* ---------- Small tactile successes (all WAAPI, all transform/opacity only) ---------- */
+function animateWornLanding(el){
+  if(!el || motionReduced()) return;
+  const img = el.querySelector('img');
+  if(!img || typeof img.animate !== 'function') return;
+  img.animate([
+    { transform:'translate3d(0,-10px,0) scale(.9) rotate(-4deg)', opacity:0, offset:0, easing:MOTION_EASE.out },
+    { transform:'translate3d(0,1px,0) scale(1.055) rotate(1.4deg)', opacity:1, offset:.62, easing:MOTION_EASE.inOut },
+    { transform:'translate3d(0,0,0) scale(.985) rotate(-.35deg)', opacity:1, offset:.82, easing:MOTION_EASE.out },
+    { transform:'translate3d(0,0,0) scale(1) rotate(0deg)', opacity:1, offset:1 }
+  ], { duration:420 });
+}
+function animateFruitRefill(el){
+  if(!el || motionReduced()) return;
+  const img = el.querySelector('img');
+  if(!img || typeof img.animate !== 'function') return;
+  img.animate([
+    { transform:'scale(.9) rotate(-6deg)', opacity:0, offset:0, easing:MOTION_EASE.out },
+    { transform:'scale(1.035) rotate(1.5deg)', opacity:1, offset:.66, easing:MOTION_EASE.inOut },
+    { transform:'scale(1) rotate(0deg)', opacity:1, offset:1 }
+  ], { duration:300 });
 }
 
 /* ================= 初始化 ================= */

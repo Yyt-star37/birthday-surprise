@@ -154,6 +154,160 @@
     .sticker img, .sticker:hover img, .sticker.is-dragging img{ transform:none !important; filter:none !important; }
     .toast, .toast.show{ transform:translate(-50%,-50%) !important; transition:opacity 180ms ease !important; }
   }
+
+/* ============================================================================
+   EXPERIENCE EXTRAS — real-looking cartoon gifts, runway reveal, cake cut, final letter
+   All motion stays on compositor-friendly transform / opacity (plus clip-path inside SVG art).
+   ============================================================================ */
+
+/* ---------- Gifts that actually jump out of the box ---------- */
+.gift-scene{ position:absolute; inset:0; z-index:36; pointer-events:none; overflow:hidden; }
+/* an exact copy of the illustrated box front rides above the toy, so the toy emerges from BEHIND the rim */
+.gift-box-foreground{
+  position:absolute; inset:0; z-index:6; pointer-events:none;
+  background-size:cover; background-position:center; background-repeat:no-repeat;
+  clip-path:inset(63.05% 40.85% 11.35% 13.15%);
+}
+.gift-anchor{ position:absolute; width:0; height:0; z-index:3; pointer-events:none; }
+.gift-object{ position:absolute; display:block; pointer-events:none; backface-visibility:hidden; will-change:transform,opacity; }
+.gift-object svg{ display:block; width:100%; height:100%; overflow:visible; filter:drop-shadow(0 16px 14px rgba(88,42,72,.22)); }
+.gift-sparkle{
+  position:absolute; z-index:7; width:12px; height:12px; pointer-events:none; will-change:transform,opacity;
+  clip-path:polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+}
+.gift-sparkle.dot{ clip-path:none; border-radius:50%; }
+.cam-flash-burst,.cam-lens-glint,.lip-glint,.star-charm{ transform-box:view-box; will-change:transform,opacity; }
+
+/* ---------- Dressing-room runway: a dressed paper-doll rotates in the spotlight ---------- */
+#runwayOverlay{
+  position:absolute; inset:0; z-index:92; display:none; overflow:hidden; cursor:pointer;
+  color:#6c354f; opacity:1;
+  background:
+    radial-gradient(ellipse 64% 56% at 50% 46%, #fffaf0 0%, #ffedf1 34%, #ffd8e6 62%, #f6b3cf 100%);
+  -webkit-user-select:none; user-select:none;
+}
+#runwayOverlay.show{ display:block; }
+#runwayOverlay::before{
+  content:""; position:absolute; inset:-24%; pointer-events:none;
+  background:repeating-conic-gradient(from -16deg at 50% 45%, rgba(255,255,255,.34) 0deg 4.5deg, rgba(255,255,255,0) 4.5deg 17deg);
+  opacity:.44; mix-blend-mode:soft-light;
+}
+#runwayOverlay::after{
+  content:""; position:absolute; left:50%; bottom:3%; width:74%; height:7%; transform:translateX(-50%);
+  background:radial-gradient(ellipse at 50% 50%, rgba(180,82,122,.23) 0%, rgba(180,82,122,.11) 48%, rgba(180,82,122,0) 72%);
+  pointer-events:none;
+}
+.runway-title{
+  position:absolute; top:24px; left:0; right:0; z-index:3; text-align:center; pointer-events:none;
+  font-size:30px; line-height:1.25; font-weight:800; letter-spacing:5px; color:#743750;
+  text-shadow:0 1px 0 rgba(255,255,255,.8), 0 8px 18px rgba(173,82,121,.13);
+}
+.runway-title::before,.runway-title::after{ content:"✦"; display:inline-block; margin:0 12px; font-size:17px; vertical-align:5px; color:#E4A336; letter-spacing:0; }
+.runway-sub{
+  position:absolute; top:66px; left:0; right:0; z-index:3; text-align:center; pointer-events:none;
+  font-size:14px; line-height:1.3; letter-spacing:1.8px; color:#95536E; font-weight:500;
+}
+.runway-frame{ position:absolute; z-index:2; perspective:1050px; will-change:transform,opacity; }
+.runway-portrait{
+  position:relative; width:100%; height:100%; overflow:hidden; transform-style:preserve-3d; isolation:isolate;
+  border-radius:48% 48% 43% 43% / 40% 40% 25% 25%;
+  background:radial-gradient(ellipse at 50% 42%, #fff8e6 0%, #ffe8ee 38%, #f7bfd8 100%);
+  box-shadow:0 24px 46px rgba(135,53,92,.28), 0 8px 16px rgba(135,53,92,.12),
+             0 0 0 3px rgba(255,255,255,.82), 0 0 0 9px rgba(255,255,255,.26);
+}
+.runway-backdrop{ position:absolute; inset:0; z-index:0; pointer-events:none; background:radial-gradient(ellipse at 50% 42%, #fffbea 0%, #ffe3ec 42%, #f4b5d0 100%); }
+.runway-backdrop::after{
+  content:"✦"; position:absolute; left:50%; top:44%; transform:translate(-50%,-50%); font-size:58px; color:rgba(255,255,255,.7);
+  text-shadow:0 0 24px rgba(255,225,140,.92), 0 2px 0 rgba(232,165,66,.25);
+}
+.runway-turn{ position:absolute; inset:0; z-index:1; transform-style:preserve-3d; will-change:transform; }
+.runway-scene{ position:absolute; left:0; top:0; transform-origin:0 0; background-repeat:no-repeat; background-size:100% 100%; pointer-events:none; }
+.runway-scene .sticker{ pointer-events:none !important; cursor:default; }
+.runway-scene .sticker img{ transition:none; filter:none; transform:none; }
+.runway-hint{
+  position:absolute; bottom:11px; left:0; right:0; z-index:3; text-align:center; pointer-events:none;
+  font-size:12px; letter-spacing:1.8px; color:#966077; opacity:.86; font-weight:500;
+}
+.runway-twinkle{
+  position:absolute; z-index:4; width:12px; height:12px; pointer-events:none; will-change:transform,opacity;
+  clip-path:polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+}
+
+/* ---------- Cutting the cake ---------- */
+#cakeCutOverlay{
+  position:absolute; inset:0; z-index:94; display:none; overflow:hidden; cursor:pointer;
+  background:
+    radial-gradient(circle at 11% 19%, rgba(255,255,255,.7) 0 2px, transparent 2.8px),
+    radial-gradient(circle at 89% 24%, rgba(255,203,160,.55) 0 2.5px, transparent 3.4px),
+    radial-gradient(circle at 16% 72%, rgba(255,176,188,.42) 0 2px, transparent 3px),
+    radial-gradient(circle at 86% 78%, rgba(255,208,127,.5) 0 2px, transparent 3px),
+    radial-gradient(ellipse at 50% 44%, #fffaf0 0%, #fdf0d8 46%, #f6e3c6 100%);
+  -webkit-user-select:none; user-select:none;
+}
+#cakeCutOverlay.show{ display:block; }
+#cakeCutOverlay::before{
+  content:""; position:absolute; inset:14px; border-radius:26px; border:1.5px dashed rgba(174,119,89,.25); pointer-events:none;
+}
+.cake-title{
+  position:absolute; top:28px; left:0; right:0; z-index:3; text-align:center; pointer-events:none;
+  font-family:'KaiTi','STKaiti','Kaiti SC','Microsoft YaHei',sans-serif;
+  font-size:35px; line-height:1.2; font-weight:700; letter-spacing:5px; color:#634034;
+  text-shadow:0 1px 0 rgba(255,255,255,.7);
+}
+.cake-sub{
+  position:absolute; top:75px; left:0; right:0; z-index:3; text-align:center; pointer-events:none;
+  font-size:14px; line-height:1.3; letter-spacing:1.8px; color:#996753; font-weight:500;
+}
+.cake-scene{ position:absolute; left:50%; top:54.5%; width:78%; aspect-ratio:1 / 1; transform:translate(-50%,-50%); z-index:2; pointer-events:none; }
+.cake-art{ width:100%; height:100%; transform-origin:50% 64%; will-change:transform,opacity; }
+.cake-art svg{ display:block; width:100%; height:100%; overflow:visible; filter:drop-shadow(0 14px 13px rgba(128,82,51,.16)); }
+.cake-hint{
+  position:absolute; bottom:13px; left:0; right:0; z-index:3; text-align:center; pointer-events:none;
+  font-size:12px; letter-spacing:1.8px; color:#9b6f5b; opacity:.86; font-weight:500;
+}
+.cake-knife,.ck-slice,.ck-sparkles,.ck-cut-edge{ transform-box:view-box; will-change:transform,opacity; }
+.ck-flame{ transform-box:view-box; }
+.ck-flame-a{ animation:ckFlicker .82s ease-in-out infinite alternate; }
+.ck-flame-b{ animation:ckFlicker .96s ease-in-out .18s infinite alternate-reverse; }
+@keyframes ckFlicker{ from{ transform:scale(.96,.98) rotate(-2deg); } to{ transform:scale(1.04,1.035) rotate(2deg); } }
+
+/* ---------- Final page: “things I want to tell you” arrives line by line ---------- */
+.final-letter{
+  position:absolute; left:44.5%; top:68.2%; width:53.5%; height:28.8%; z-index:70; box-sizing:border-box;
+  padding:10px 10px 8px 14px; overflow:hidden; cursor:pointer; pointer-events:auto;
+  border-radius:13px 13px 15px 15px;
+  background:
+    radial-gradient(circle at 91% 15%, rgba(255,226,160,.72) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 83% 27%, rgba(255,255,255,.48) 0 1.1px, transparent 1.9px),
+    radial-gradient(circle at 95% 79%, rgba(255,196,222,.56) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 8% 89%, rgba(255,255,255,.34) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 55% 8%, rgba(255,226,160,.45) 0 .9px, transparent 1.7px),
+    linear-gradient(148deg, #172054 0%, #1c2562 48%, #282566 100%);
+  border:1px solid rgba(209,205,255,.25);
+  box-shadow:0 10px 26px rgba(5,9,38,.4), inset 0 1px 0 rgba(255,255,255,.1), inset 0 0 24px rgba(120,125,255,.09);
+}
+.final-letter::before,.final-letter::after{ content:"✦"; position:absolute; right:9px; color:rgba(255,225,161,.72); pointer-events:none; line-height:1; }
+.final-letter::before{ top:8px; font-size:10px; }
+.final-letter::after{ bottom:7px; font-size:7px; color:rgba(255,192,216,.6); }
+.final-letter-line{
+  display:block; opacity:0; will-change:transform,opacity; white-space:nowrap;
+  font-family:'Songti SC','STSong','Noto Serif SC','SimSun',serif;
+  font-size:clamp(11.8px, 3vw, 14.1px); line-height:1.62; letter-spacing:.28px; font-weight:500;
+  color:#F1ECFF; text-shadow:0 1px 6px rgba(7,10,40,.46);
+}
+.final-letter-title{
+  position:relative; padding-bottom:6px; margin-bottom:5px; font-weight:700;
+  font-size:clamp(14px, 3.65vw, 17.2px); line-height:1.35; letter-spacing:1.3px; color:#FFEAF2;
+}
+.final-letter-title::after{
+  content:""; position:absolute; left:0; right:8%; bottom:0; height:1.3px; border-radius:2px;
+  background:linear-gradient(90deg, rgba(207,213,255,.92) 0%, rgba(207,213,255,.58) 62%, rgba(207,213,255,0) 100%);
+}
+.final-letter-line.is-last{ color:#FFD7E3; }
+
+@media (prefers-reduced-motion: reduce){
+  .ck-flame-a,.ck-flame-b{ animation:none !important; }
+}
 </style>
 </head>
 <body>
@@ -199,6 +353,11 @@ const pages = [];
 function goTo(i, opts){
   if(i < 0 || i >= pages.length) return;
   const from = currentPage;
+  opts = opts || {};
+  // 换装完成：在离开饰品页前，让穿好衣服的人物到舞台中央转一圈展示，再进入烘焙章
+  if(from === 4 && i === 5 && !opts.skipRunway){ startRunwayShowcase(); return; }
+  // 蛋糕装饰完成：离开蛋糕页前，先切一刀、让带草莓的那块滑出来，再进入愿望章
+  if(from === 6 && i === 7 && !opts.skipCake){ startCakeCutShowcase(); return; }
   const firstPaint = !pages.some(p=>p.classList.contains('active'));
   currentPage = i;
   if(firstPaint || from === i){
@@ -209,6 +368,8 @@ function goTo(i, opts){
   }
   // 烟花在真正翻到终章时才开始燃放（而不是页面初始化时在后台提前放完）
   if(i === 12 && pages[i] && pages[i]._startFireworks) pages[i]._startFireworks();
+  // 终章的“我想对你说”在夜空展开后逐行浮现
+  if(i === 12 && pages[i] && typeof startFinalLetter === 'function') startFinalLetter(pages[i]);
 }
 function next(opts){ goTo(currentPage+1, opts); }
 function prev(opts){ goTo(currentPage-1, opts); }
@@ -576,9 +737,9 @@ function buildCh4Title(){
 }
 
 const GIFTS = [
-  {name:'胶卷相机'},
-  {name:'唇釉'},
-  {name:'星星人挂件'},
+  {name:'胶卷相机', art:'camera'},
+  {name:'唇釉', art:'lipglaze'},
+  {name:'星星人挂件', art:'star'},
 ];
 const openedGifts = [];
 let giftBusy = false;
@@ -612,62 +773,7 @@ function buildCh4Gift(){
   p.appendChild(back);
 }
 
-/* 在开盲盒页播放一个礼物的开盒动画，完成后回调 done。
-   节奏：先轻轻出现（scale .9→1，不凭空出现）→ 蓄力鼓起 → 盒子“噗”地消失 → 礼物带着小幅回弹上浮。 */
-function showGiftInPage(page, idx, done){
-  const gift = GIFTS[idx];
-  page.querySelectorAll('.giftbox,.gift-pop').forEach(el=>el.remove());
-  const reduce = motionReduced();
-
-  const box = document.createElement('div');
-  box.className = 'giftbox';
-  box.style.left = '50%'; box.style.top = '50%';
-  box.style.width = '130px'; box.style.height = '130px';
-  box.style.transform = 'translate(-50%,-50%)';
-  box.innerHTML = `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-    <rect x="4" y="10" width="16" height="12" rx="2" fill="#FF6FA5"/>
-    <rect x="2" y="8" width="20" height="4" rx="2" fill="#E84D80"/>
-    <rect x="11" y="8" width="2" height="14" fill="#E84D80"/>
-    <path d="M12 8 C10 6 9 4 10 2 C11 2 12 4 12 6 C12 4 13 2 14 2 C15 4 14 6 12 8 Z" fill="#FF6FA5"/>
-  </svg>`;
-  page.appendChild(box);
-
-  const pop = document.createElement('div');
-  pop.className = 'gift-pop';
-  pop.style.left = '50%'; pop.style.top = '50%';
-  pop.style.transform = 'translate(-50%,-50%)';
-  pop.textContent = '\ud83c\udf81';
-  page.appendChild(pop);
-
-  if(typeof box.animate === 'function'){
-    if(reduce){
-      // No bounce or travel: gentle opacity breaths only.
-      box.animate([
-        {opacity:0, offset:0}, {opacity:1, offset:.2}, {opacity:1, offset:.68}, {opacity:0, offset:.86}
-      ], {duration:900, easing:'ease', fill:'both'});
-      pop.animate([{opacity:0},{opacity:1}], {duration:240, delay:520, easing:MOTION_EASE.out, fill:'both'});
-    } else {
-      box.animate([
-        {transform:'translate(-50%,-50%) scale(.9) rotate(-3deg)', opacity:0, offset:0, easing:MOTION_EASE.out},
-        {transform:'translate(-50%,-50%) scale(1.06) rotate(1.5deg)', opacity:1, offset:.24, easing:MOTION_EASE.inOut},
-        {transform:'translate(-50%,-50%) scale(1) rotate(0deg)', opacity:1, offset:.42, easing:MOTION_EASE.inOut},
-        {transform:'translate(-50%,-50%) scale(1.16) rotate(-2.5deg)', opacity:1, offset:.68, easing:MOTION_EASE.out},
-        {transform:'translate(-50%,-50%) scale(1.04) rotate(5deg)', opacity:0, offset:.86, easing:'linear'},
-        {transform:'translate(-50%,-50%) scale(1.02) rotate(6deg)', opacity:0, offset:1}
-      ], {duration:900, easing:'linear', fill:'both'});
-      pop.animate([
-        {transform:'translate(-50%,-50%) translateY(18px) scale(.9) rotate(-9deg)', opacity:0, offset:0, easing:MOTION_EASE.out},
-        {transform:'translate(-50%,-50%) translateY(-40px) scale(1.08) rotate(4deg)', opacity:1, offset:.46, easing:MOTION_EASE.inOut},
-        {transform:'translate(-50%,-50%) translateY(-76px) scale(1) rotate(-2deg)', opacity:1, offset:.78, easing:MOTION_EASE.out},
-        {transform:'translate(-50%,-50%) translateY(-86px) scale(1.03) rotate(0deg)', opacity:1, offset:1}
-      ], {duration:1050, delay:520, easing:'linear', fill:'both'});
-    }
-  }
-
-  // Name the gift as the surprise lands; give the moment room to breathe before moving on.
-  setTimeout(()=>{ toast(`\u662f\u300c${gift.name}\u300d\u5440 \ud83c\udf89`, 1600); }, 940);
-  setTimeout(()=>{ if(done) done(); }, reduce ? 1700 : 1950);
-}
+/* 开盲盒动画已升级为真实造型的卡通物件演出：实现见下方 EXPERIENCE EXTRAS 的 showGiftInPage。 */
 
 /* ================= 页12 第五章标题：点中心 ================= */
 function buildCh5Title(){
@@ -1124,6 +1230,501 @@ function animateFruitRefill(el){
     { transform:'scale(1.035) rotate(1.5deg)', opacity:1, offset:.66, easing:MOTION_EASE.inOut },
     { transform:'scale(1) rotate(0deg)', opacity:1, offset:1 }
   ], { duration:300 });
+}
+
+/* ---------- Original vector artwork drawn from product reference photos (inline, no network needed) ---------- */
+const GIFT_ART = Object.freeze({
+  camera: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 204\" aria-hidden=\"true\">\n  <defs>\n    <linearGradient id=\"camBack\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#263142\"/><stop offset=\"1\" stop-color=\"#090d15\"/></linearGradient>\n    <linearGradient id=\"camBody\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#46556b\"/><stop offset=\".28\" stop-color=\"#2c3749\"/><stop offset=\".72\" stop-color=\"#1b2332\"/><stop offset=\"1\" stop-color=\"#101621\"/></linearGradient>\n    <linearGradient id=\"camYellow\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#FFEA70\"/><stop offset=\".42\" stop-color=\"#FFD538\"/><stop offset=\"1\" stop-color=\"#F2AE12\"/></linearGradient>\n    <linearGradient id=\"camRed\" x1=\"0\" y1=\"0\" x2=\".3\" y2=\"1\"><stop offset=\"0\" stop-color=\"#FF6A69\"/><stop offset=\".52\" stop-color=\"#F13743\"/><stop offset=\"1\" stop-color=\"#CE1830\"/></linearGradient>\n    <linearGradient id=\"camHousing\" x1=\"0\" y1=\"0\" x2=\".25\" y2=\"1\"><stop offset=\"0\" stop-color=\"#4B586D\"/><stop offset=\".34\" stop-color=\"#283242\"/><stop offset=\".8\" stop-color=\"#131925\"/><stop offset=\"1\" stop-color=\"#0B1018\"/></linearGradient>\n    <linearGradient id=\"camRecess\" x1=\"0\" y1=\"0\" x2=\".3\" y2=\"1\"><stop offset=\"0\" stop-color=\"#111722\"/><stop offset=\".55\" stop-color=\"#283344\"/><stop offset=\"1\" stop-color=\"#131923\"/></linearGradient>\n    <linearGradient id=\"camSilver\" x1=\"0\" y1=\"0\" x2=\".3\" y2=\"1\"><stop offset=\"0\" stop-color=\"#FFFFFF\"/><stop offset=\".34\" stop-color=\"#C8D5E0\"/><stop offset=\".6\" stop-color=\"#8C9CAE\"/><stop offset=\"1\" stop-color=\"#E4EDF5\"/></linearGradient>\n    <linearGradient id=\"camButton\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#F4F8FC\"/><stop offset=\".5\" stop-color=\"#9EACBC\"/><stop offset=\"1\" stop-color=\"#58657A\"/></linearGradient>\n    <radialGradient id=\"camLens\" cx=\".36\" cy=\".3\" r=\".78\"><stop offset=\"0\" stop-color=\"#9CEBFF\"/><stop offset=\".18\" stop-color=\"#4EAACA\"/><stop offset=\".4\" stop-color=\"#1D6389\"/><stop offset=\".65\" stop-color=\"#102B48\"/><stop offset=\".86\" stop-color=\"#090D1A\"/><stop offset=\"1\" stop-color=\"#02040A\"/></radialGradient>\n    <radialGradient id=\"camGlint\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\"0\" stop-color=\"#D9B8FF\" stop-opacity=\".85\"/><stop offset=\"1\" stop-color=\"#7BCBFF\" stop-opacity=\"0\"/></radialGradient>\n    <linearGradient id=\"camGlass\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#F8FCFF\"/><stop offset=\".46\" stop-color=\"#A9C6DB\"/><stop offset=\"1\" stop-color=\"#6D8BA3\"/></linearGradient>\n    <linearGradient id=\"camBolt\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#FFE568\"/><stop offset=\"1\" stop-color=\"#FFC21B\"/></linearGradient>\n    <radialGradient id=\"camShadow\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\"0\" stop-color=\"#341C35\" stop-opacity=\".32\"/><stop offset=\"1\" stop-color=\"#341C35\" stop-opacity=\"0\"/></radialGradient>\n    <clipPath id=\"camBodyClip\"><path d=\"M58 30C34 30 15 46 15 72C15 86 22 95 22 104C22 114 15 123 15 139C15 162 34 178 60 178H264C290 178 307 162 307 139C307 123 300 114 300 104C300 95 307 86 307 72C307 46 288 30 264 30Z\"/></clipPath>\n    <clipPath id=\"camLensClip\"><circle cx=\"150\" cy=\"113\" r=\"29\"/></clipPath>\n    <clipPath id=\"camFlashClip\"><rect x=\"237\" y=\"49\" width=\"43\" height=\"31\" rx=\"4\"/></clipPath>\n  </defs>\n  <!-- soft grounding shadow when the camera hangs in the air -->\n  <ellipse cx=\"160\" cy=\"192\" rx=\"126\" ry=\"10\" fill=\"url(#camShadow)\"/>\n  <!-- depth extrusion -->\n  <path d=\"M58 39C34 39 15 54 15 80C15 94 22 103 22 112C22 122 15 131 15 147C15 170 34 187 60 187H264C290 187 307 170 307 147C307 131 300 122 300 112C300 103 307 94 307 80C307 54 288 39 264 39Z\" fill=\"#080C14\"/>\n  <!-- rubberised body -->\n  <path d=\"M58 30C34 30 15 46 15 72C15 86 22 95 22 104C22 114 15 123 15 139C15 162 34 178 60 178H264C290 178 307 162 307 139C307 123 300 114 300 104C300 95 307 86 307 72C307 46 288 30 264 30Z\" fill=\"url(#camBody)\" stroke=\"#0A0F18\" stroke-width=\"2.2\"/>\n  <g clip-path=\"url(#camBodyClip)\">\n    <!-- Kodak red & yellow colour blocks -->\n    <path d=\"M207 73C220 86 249 86 318 80V187H149C180 158 203 119 207 73Z\" fill=\"url(#camRed)\"/>\n    <path d=\"M94 34C133 28 190 31 225 36C211 51 205 69 230 84C210 91 206 111 219 130C206 155 171 175 118 184C87 188 59 176 64 152C70 131 104 110 98 84C94 67 76 55 86 41C88 38 91 35 94 34Z\" fill=\"url(#camYellow)\"/>\n    <!-- soft colour-block rim highlights -->\n    <path d=\"M94 35C131 29 187 32 224 37\" fill=\"none\" stroke=\"#FFF5A9\" stroke-width=\"2.2\" opacity=\".58\" stroke-linecap=\"round\"/>\n    <path d=\"M210 90C208 112 213 127 218 132\" fill=\"none\" stroke=\"#FF9995\" stroke-width=\"1.7\" opacity=\".5\" stroke-linecap=\"round\"/>\n    <!-- rubber specular sheen -->\n    <path d=\"M48 38C31 43 21 55 20 72\" fill=\"none\" stroke=\"#8EA1B8\" stroke-width=\"2.2\" opacity=\".35\" stroke-linecap=\"round\"/>\n    <path d=\"M277 37C290 40 299 48 303 60\" fill=\"none\" stroke=\"#8EA1B8\" stroke-width=\"2\" opacity=\".32\" stroke-linecap=\"round\"/>\n    <!-- moulded highlight bands -->\n    <path d=\"M31 145C34 160 47 171 64 173\" fill=\"none\" stroke=\"#5B6D84\" stroke-width=\"1.8\" opacity=\".35\" stroke-linecap=\"round\"/>\n    <path d=\"M289 147C287 160 276 170 260 173\" fill=\"none\" stroke=\"#46566D\" stroke-width=\"1.8\" opacity=\".4\" stroke-linecap=\"round\"/>\n    <ellipse cx=\"160\" cy=\"35\" rx=\"67\" ry=\"4.2\" fill=\"#FFFFFF\" opacity=\".08\"/>\n  </g>\n  <!-- top shutter button -->\n  <ellipse cx=\"67\" cy=\"35\" rx=\"15\" ry=\"6.2\" fill=\"#0B1019\" opacity=\".7\"/>\n  <ellipse cx=\"67\" cy=\"33.5\" rx=\"13.5\" ry=\"5.4\" fill=\"url(#camButton)\" stroke=\"#3C485C\" stroke-width=\"1\"/>\n  <ellipse cx=\"64\" cy=\"32\" rx=\"6\" ry=\"1.8\" fill=\"#FFFFFF\" opacity=\".55\"/>\n  <!-- Kodak wordmark -->\n  <text x=\"43\" y=\"74\" font-family=\"Arial Black, Arial, sans-serif\" font-weight=\"900\" font-size=\"24\" letter-spacing=\"-1.2\" fill=\"#DB222C\" stroke=\"#A71521\" stroke-width=\".3\">Kodak</text>\n  <!-- viewfinder + big lens assembly (shifted right like the real FunSaver, leaving the Kodak wordmark clear) -->\n  <g transform=\"translate(11 0)\">\n  <rect x=\"127\" y=\"47\" width=\"62\" height=\"49\" rx=\"13\" fill=\"url(#camHousing)\" stroke=\"#090D15\" stroke-width=\"2.1\"/>\n  <rect x=\"136\" y=\"54\" width=\"44\" height=\"32\" rx=\"6\" fill=\"#090D14\"/>\n  <rect x=\"146\" y=\"59\" width=\"24\" height=\"15\" rx=\"3\" fill=\"url(#camGlass)\" stroke=\"#0A101A\" stroke-width=\"1.2\"/>\n  <rect x=\"150\" y=\"61\" width=\"9\" height=\"4\" rx=\"1.6\" fill=\"#FFFFFF\" opacity=\".72\"/>\n  <path d=\"M139 78H177\" stroke=\"#58677B\" stroke-width=\"1.3\" opacity=\".55\" stroke-linecap=\"round\"/>\n  <ellipse cx=\"150\" cy=\"111\" rx=\"54\" ry=\"51\" fill=\"url(#camHousing)\" stroke=\"#090D15\" stroke-width=\"2.3\"/>\n  <path d=\"M103 95C112 76 131 65 151 65\" fill=\"none\" stroke=\"#8292A9\" stroke-width=\"1.8\" opacity=\".35\" stroke-linecap=\"round\"/>\n  <circle cx=\"150\" cy=\"113\" r=\"37\" fill=\"#0B1019\" stroke=\"#3D4B60\" stroke-width=\"1.6\"/>\n  <circle cx=\"150\" cy=\"113\" r=\"31\" fill=\"#121A27\" stroke=\"#586A82\" stroke-width=\"1.1\" stroke-opacity=\".62\"/>\n  <circle cx=\"150\" cy=\"113\" r=\"29\" fill=\"url(#camLens)\"/>\n  <g clip-path=\"url(#camLensClip)\">\n    <ellipse cx=\"143\" cy=\"104\" rx=\"8\" ry=\"12\" fill=\"#D6C3FF\" opacity=\".35\" transform=\"rotate(-28 143 104)\"/>\n    <ellipse cx=\"160\" cy=\"120\" rx=\"14\" ry=\"8\" fill=\"url(#camGlint)\" opacity=\".7\" transform=\"rotate(-32 160 120)\"/>\n    <ellipse cx=\"139\" cy=\"108\" rx=\"3.8\" ry=\"5.6\" fill=\"#FFFFFF\" opacity=\".7\" transform=\"rotate(-28 139 108)\"/>\n    <circle cx=\"155\" cy=\"122\" r=\"2\" fill=\"#FFE2A6\" opacity=\".8\"/>\n    <path d=\"M126 117C131 131 147 142 163 139\" fill=\"none\" stroke=\"#75D5FF\" stroke-width=\"2\" opacity=\".35\" stroke-linecap=\"round\"/>\n  </g>\n  <circle cx=\"150\" cy=\"113\" r=\"29\" fill=\"none\" stroke=\"#8FCBEA\" stroke-width=\"1.1\" opacity=\".28\"/>\n  <text x=\"150\" y=\"156\" text-anchor=\"middle\" font-family=\"Arial, sans-serif\" font-weight=\"700\" font-size=\"7.4\" letter-spacing=\"1.1\" fill=\"#8E9CB3\" opacity=\".9\">KODAK 35mm</text>\n  <g class=\"cam-lens-glint\" style=\"transform-origin:141px 103px;opacity:0\">\n    <path d=\"M141 91L144 100L153 103L144 106L141 115L138 106L129 103L138 100Z\" fill=\"#FFFFFF\"/>\n    <circle cx=\"141\" cy=\"103\" r=\"3.2\" fill=\"#FFFFFF\"/>\n  </g>\n  </g>\n  <!-- flash housing -->\n  <rect x=\"223\" y=\"41\" width=\"70\" height=\"58\" rx=\"29\" fill=\"url(#camHousing)\" stroke=\"#090D15\" stroke-width=\"2.2\"/>\n  <rect x=\"232\" y=\"45\" width=\"52\" height=\"39\" rx=\"19.5\" fill=\"url(#camRecess)\" stroke=\"#58677C\" stroke-width=\".9\" stroke-opacity=\".55\"/>\n  <rect x=\"237\" y=\"49\" width=\"43\" height=\"31\" rx=\"4\" fill=\"url(#camSilver)\" stroke=\"#536171\" stroke-width=\"1.4\"/>\n  <g clip-path=\"url(#camFlashClip)\" opacity=\".62\">\n    <rect x=\"237\" y=\"53\" width=\"43\" height=\"2.4\" fill=\"#6D7F90\"/><rect x=\"237\" y=\"58\" width=\"43\" height=\"2.4\" fill=\"#6D7F90\"/><rect x=\"237\" y=\"63\" width=\"43\" height=\"2.4\" fill=\"#6D7F90\"/><rect x=\"237\" y=\"68\" width=\"43\" height=\"2.4\" fill=\"#6D7F90\"/><rect x=\"237\" y=\"73\" width=\"43\" height=\"2.4\" fill=\"#6D7F90\"/>\n    <rect x=\"246\" y=\"49\" width=\"5\" height=\"31\" fill=\"#FFFFFF\" opacity=\".6\"/>\n    <path d=\"M237 49H280V56H237Z\" fill=\"#FFFFFF\" opacity=\".38\"/>\n  </g>\n  <!-- flash-ready badge -->\n  <circle cx=\"239\" cy=\"126\" r=\"12.2\" fill=\"url(#camBolt)\" stroke=\"#F0A719\" stroke-width=\"1.6\"/>\n  <circle cx=\"237.5\" cy=\"124.5\" r=\"8.5\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1\" opacity=\".45\"/>\n  <path d=\"M241 116.5L231.8 127.3H237.4L233.8 136.4L245.2 123.6H238.8Z\" fill=\"#E52733\"/>\n  <!-- tiny screw / mould circles -->\n  <circle cx=\"107\" cy=\"51\" r=\"2.1\" fill=\"#76601C\" opacity=\".5\"/><circle cx=\"203\" cy=\"41\" r=\"1.7\" fill=\"#8B6D1A\" opacity=\".48\"/>\n  <ellipse cx=\"100\" cy=\"162\" rx=\"13\" ry=\"2.3\" fill=\"#B9810C\" opacity=\".23\"/>\n  <!-- flash burst (animated when the camera pops out) -->\n  <g class=\"cam-flash-burst\" style=\"transform-origin:260px 64px;opacity:0\">\n    <path d=\"M260 30L266 54L292 44L272 64L296 78L268 72L260 102L253 72L226 80L248 64L228 45L253 54Z\" fill=\"#FFF8C7\"/>\n    <circle cx=\"260\" cy=\"64\" r=\"14\" fill=\"#FFFFFF\"/>\n    <circle cx=\"301\" cy=\"50\" r=\"3.4\" fill=\"#FFE782\"/><circle cx=\"303\" cy=\"86\" r=\"2.5\" fill=\"#FFFFFF\"/><circle cx=\"218\" cy=\"92\" r=\"2.6\" fill=\"#FFE782\"/><circle cx=\"222\" cy=\"34\" r=\"2\" fill=\"#FFFFFF\"/>\n  </g>\n</svg>",
+  lipglaze: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 340\" aria-hidden=\"true\">\n  <defs>\n    <linearGradient id=\"lipRose\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\">\n      <stop offset=\"0\" stop-color=\"#7E203D\"/><stop offset=\".1\" stop-color=\"#B6385B\"/><stop offset=\".27\" stop-color=\"#EE7893\"/><stop offset=\".42\" stop-color=\"#F68FA5\"/><stop offset=\".56\" stop-color=\"#DE5B7C\"/><stop offset=\".76\" stop-color=\"#BD3A5D\"/><stop offset=\".92\" stop-color=\"#96294A\"/><stop offset=\"1\" stop-color=\"#6E1633\"/>\n    </linearGradient>\n    <linearGradient id=\"lipRoseDeep\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#FFE8EE\" stop-opacity=\".32\"/><stop offset=\".2\" stop-color=\"#FFD7E2\" stop-opacity=\".03\"/><stop offset=\".62\" stop-color=\"#5B142B\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#3D0A1D\" stop-opacity=\".42\"/>\n    </linearGradient>\n    <linearGradient id=\"lipMetal\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\">\n      <stop offset=\"0\" stop-color=\"#735D66\"/><stop offset=\".08\" stop-color=\"#CCB8BC\"/><stop offset=\".22\" stop-color=\"#FFF8F4\"/><stop offset=\".38\" stop-color=\"#E2CED1\"/><stop offset=\".52\" stop-color=\"#A9919A\"/><stop offset=\".62\" stop-color=\"#EBD9DC\"/><stop offset=\".78\" stop-color=\"#C5ADB5\"/><stop offset=\".9\" stop-color=\"#917780\"/><stop offset=\"1\" stop-color=\"#5E4854\"/>\n    </linearGradient>\n    <linearGradient id=\"lipMetalV\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#FFFFFF\" stop-opacity=\".62\"/><stop offset=\".1\" stop-color=\"#FFFFFF\" stop-opacity=\".08\"/><stop offset=\".48\" stop-color=\"#4A2A3B\" stop-opacity=\"0\"/><stop offset=\".86\" stop-color=\"#3D2031\" stop-opacity=\".18\"/><stop offset=\"1\" stop-color=\"#FFFFFF\" stop-opacity=\".22\"/>\n    </linearGradient>\n    <linearGradient id=\"lipClear\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\">\n      <stop offset=\"0\" stop-color=\"#D9B8C4\"/><stop offset=\".12\" stop-color=\"#FFF8FA\"/><stop offset=\".3\" stop-color=\"#FFECF1\"/><stop offset=\".52\" stop-color=\"#FFF6F8\"/><stop offset=\".72\" stop-color=\"#F0D2DC\"/><stop offset=\".9\" stop-color=\"#D9B5C2\"/><stop offset=\"1\" stop-color=\"#BD94A4\"/>\n    </linearGradient>\n    <linearGradient id=\"lipClearV\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#FFFFFF\" stop-opacity=\".62\"/><stop offset=\".3\" stop-color=\"#FFFFFF\" stop-opacity=\".05\"/><stop offset=\".82\" stop-color=\"#CA91A4\" stop-opacity=\".08\"/><stop offset=\"1\" stop-color=\"#A86D84\" stop-opacity=\".25\"/>\n    </linearGradient>\n    <linearGradient id=\"lipWand\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\">\n      <stop offset=\"0\" stop-color=\"#E9D6DD\"/><stop offset=\".32\" stop-color=\"#FFFFFF\"/><stop offset=\".7\" stop-color=\"#FFF4F6\"/><stop offset=\"1\" stop-color=\"#D8BAC5\"/>\n    </linearGradient>\n    <linearGradient id=\"lipShine\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\">\n      <stop offset=\"0\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\".46\" stop-color=\"#FFFFFF\" stop-opacity=\".86\"/><stop offset=\".54\" stop-color=\"#FFFFFF\" stop-opacity=\".86\"/><stop offset=\"1\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/>\n    </linearGradient>\n    <radialGradient id=\"lipShadow\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\"0\" stop-color=\"#5C2543\" stop-opacity=\".34\"/><stop offset=\"1\" stop-color=\"#5C2543\" stop-opacity=\"0\"/></radialGradient>\n    <clipPath id=\"lipTubeClip\"><path d=\"M52 52C52 35 68 24 90 24C112 24 128 35 128 52V296C128 309 116 318 102 318H78C64 318 52 309 52 296Z\"/></clipPath>\n  </defs>\n  <ellipse cx=\"92\" cy=\"327\" rx=\"58\" ry=\"8\" fill=\"url(#lipShadow)\"/>\n  <!-- soft mauve gloss ribbon behind the tube (purely decorative, like a swatch of the glaze) -->\n  <path d=\"M20 244C34 221 61 219 80 233C99 247 122 245 148 224C143 250 129 267 106 273C78 280 56 263 40 260C31 258 23 253 20 244Z\" fill=\"#EA7D96\" opacity=\".22\"/>\n  <path d=\"M28 243C43 229 62 228 78 238\" fill=\"none\" stroke=\"#FFE0E8\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\".62\"/>\n  <!-- coloured lip glaze capsule (top) -->\n  <g clip-path=\"url(#lipTubeClip)\">\n    <rect x=\"50\" y=\"22\" width=\"80\" height=\"152\" fill=\"url(#lipRose)\"/>\n    <rect x=\"50\" y=\"22\" width=\"80\" height=\"152\" fill=\"url(#lipRoseDeep)\"/>\n    <!-- glass wall depth and inner liquid highlights -->\n    <path d=\"M61 56C62 43 71 33 83 30\" fill=\"none\" stroke=\"#FFE3EB\" stroke-width=\"4.6\" stroke-linecap=\"round\" opacity=\".62\"/>\n    <path d=\"M70 61C71 50 77 41 86 37\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.8\" stroke-linecap=\"round\" opacity=\".32\"/>\n    <path d=\"M118 61C118 76 119 131 118 153\" fill=\"none\" stroke=\"#FFC8D7\" stroke-width=\"2.6\" stroke-linecap=\"round\" opacity=\".35\"/>\n    <ellipse cx=\"90\" cy=\"33\" rx=\"28\" ry=\"6.2\" fill=\"#FFDDE7\" opacity=\".24\"/>\n    <ellipse cx=\"76\" cy=\"93\" rx=\"2.5\" ry=\"7\" fill=\"#FFFFFF\" opacity=\".19\"/>\n    <ellipse cx=\"105\" cy=\"119\" rx=\"1.8\" ry=\"9\" fill=\"#FFC5D5\" opacity=\".18\"/>\n    <path d=\"M52 148H128V178H52Z\" fill=\"#55102A\" opacity=\".18\"/>\n  </g>\n  <!-- crystal rim of the upper capsule -->\n  <path d=\"M52 52C52 35 68 24 90 24C112 24 128 35 128 52V157\" fill=\"none\" stroke=\"#FFDCE6\" stroke-width=\"1.3\" opacity=\".55\"/>\n  <ellipse cx=\"90\" cy=\"31\" rx=\"26\" ry=\"5.6\" fill=\"none\" stroke=\"#FFE4EC\" stroke-width=\"1.4\" opacity=\".48\"/>\n  <!-- mirror-chrome band -->\n  <rect x=\"49\" y=\"155\" width=\"82\" height=\"77\" rx=\"8\" fill=\"url(#lipMetal)\" stroke=\"#6D5361\" stroke-width=\"1.4\"/>\n  <rect x=\"49\" y=\"155\" width=\"82\" height=\"77\" rx=\"8\" fill=\"url(#lipMetalV)\"/>\n  <path d=\"M56 158H124\" stroke=\"#FFFFFF\" stroke-width=\"1.4\" opacity=\".74\" stroke-linecap=\"round\"/>\n  <path d=\"M55 229H125\" stroke=\"#5D3D4E\" stroke-width=\"1.8\" opacity=\".48\" stroke-linecap=\"round\"/>\n  <path d=\"M53 170V218\" stroke=\"#FFFFFF\" stroke-width=\"2.1\" opacity=\".52\" stroke-linecap=\"round\"/>\n  <!-- vertical wordmark, just like the real tube -->\n  <text x=\"90\" y=\"190\" transform=\"rotate(90 90 190)\" text-anchor=\"middle\" font-family=\"Arial, Helvetica, sans-serif\" font-weight=\"900\" font-size=\"11.4\" letter-spacing=\"1.05\" fill=\"#201922\">MISTINE</text>\n  <text x=\"90\" y=\"191.05\" transform=\"rotate(90 90 191.05)\" text-anchor=\"middle\" font-family=\"Arial, Helvetica, sans-serif\" font-weight=\"900\" font-size=\"11.4\" letter-spacing=\"1.05\" fill=\"#FFFFFF\" opacity=\".2\">MISTINE</text>\n  <!-- frosted clear base with the white applicator visible through it -->\n  <rect x=\"52\" y=\"224\" width=\"76\" height=\"94\" rx=\"22\" fill=\"url(#lipClear)\" opacity=\".97\"/>\n  <g clip-path=\"url(#lipTubeClip)\">\n    <rect x=\"52\" y=\"224\" width=\"76\" height=\"94\" fill=\"url(#lipClearV)\"/>\n    <rect x=\"83\" y=\"224\" width=\"14\" height=\"83\" rx=\"7\" fill=\"url(#lipWand)\" opacity=\".98\"/>\n    <rect x=\"86\" y=\"226\" width=\"3\" height=\"74\" rx=\"1.5\" fill=\"#FFFFFF\" opacity=\".8\"/>\n    <path d=\"M61 237V295\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"4.4\" stroke-linecap=\"round\" opacity=\".68\"/>\n    <path d=\"M70 239V288\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.6\" stroke-linecap=\"round\" opacity=\".38\"/>\n    <path d=\"M118 239V297\" fill=\"none\" stroke=\"#FFE5ED\" stroke-width=\"2\" opacity=\".44\" stroke-linecap=\"round\"/>\n    <ellipse cx=\"90\" cy=\"231\" rx=\"33\" ry=\"5\" fill=\"#FFFFFF\" opacity=\".21\"/>\n    <path d=\"M57 305C64 312 75 316 90 316C105 316 116 312 123 305\" fill=\"none\" stroke=\"#A97289\" stroke-width=\"2.1\" opacity=\".3\" stroke-linecap=\"round\"/>\n  </g>\n  <rect x=\"52\" y=\"224\" width=\"76\" height=\"94\" rx=\"22\" fill=\"none\" stroke=\"#B48998\" stroke-width=\"1.15\" opacity=\".86\"/>\n  <!-- travelling light sweep, clipped to the glossy tube so it stays on the product -->\n  <g clip-path=\"url(#lipTubeClip)\">\n    <g class=\"lip-glint\" style=\"opacity:0\">\n      <rect x=\"-26\" y=\"10\" width=\"18\" height=\"320\" fill=\"url(#lipShine)\" transform=\"skewX(-13)\"/>\n    </g>\n  </g>\n  <!-- tiny twinkles printed in the air around the tube -->\n  <g class=\"lip-stars\" opacity=\".9\">\n    <path d=\"M31 106L34 116L44 119L34 122L31 132L28 122L18 119L28 116Z\" fill=\"#FFE8A6\"/>\n    <path d=\"M146 82L148 89L155 91L148 93L146 100L144 93L137 91L144 89Z\" fill=\"#FFFFFF\" opacity=\".85\"/>\n    <path d=\"M144 268L146 274L152 276L146 278L144 284L142 278L136 276L142 274Z\" fill=\"#FFD1DE\" opacity=\".9\"/>\n  </g>\n</svg>",
+  star: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 312\" aria-hidden=\"true\">\n  <defs>\n    <linearGradient id=\"starRingGrad\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#FFD866\"/><stop offset=\".4\" stop-color=\"#FFAC2F\"/><stop offset=\"1\" stop-color=\"#F26817\"/></linearGradient>\n    <radialGradient id=\"starPlush\" gradientUnits=\"userSpaceOnUse\" cx=\"86\" cy=\"154\" r=\"156\">\n      <stop offset=\"0\" stop-color=\"#FFF2A3\"/><stop offset=\".34\" stop-color=\"#FFE477\"/><stop offset=\".68\" stop-color=\"#FBCF54\"/><stop offset=\".9\" stop-color=\"#EFB23D\"/><stop offset=\"1\" stop-color=\"#DE952B\"/>\n    </radialGradient>\n    <radialGradient id=\"starPlushLight\" cx=\".45\" cy=\".4\" r=\".62\"><stop offset=\"0\" stop-color=\"#FFF8C7\" stop-opacity=\".95\"/><stop offset=\"1\" stop-color=\"#FFE576\" stop-opacity=\"0\"/></radialGradient>\n    <linearGradient id=\"starTagGrad\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#FFE26B\"/><stop offset=\".55\" stop-color=\"#FFC83D\"/><stop offset=\"1\" stop-color=\"#F5A927\"/></linearGradient>\n    <radialGradient id=\"starFaceGrad\" cx=\".4\" cy=\".34\" r=\".76\"><stop offset=\"0\" stop-color=\"#FFD7BC\"/><stop offset=\".45\" stop-color=\"#FFB69F\"/><stop offset=\".8\" stop-color=\"#FA9C91\"/><stop offset=\"1\" stop-color=\"#EE8682\"/></radialGradient>\n    <radialGradient id=\"starBlush\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\"0\" stop-color=\"#FF6C80\" stop-opacity=\".62\"/><stop offset=\".58\" stop-color=\"#FF7386\" stop-opacity=\".36\"/><stop offset=\"1\" stop-color=\"#FF7D90\" stop-opacity=\"0\"/></radialGradient>\n    <radialGradient id=\"starCharmGrad\" cx=\".38\" cy=\".3\" r=\".8\"><stop offset=\"0\" stop-color=\"#FFF6A6\"/><stop offset=\".48\" stop-color=\"#FFD956\"/><stop offset=\"1\" stop-color=\"#F6AE2C\"/></radialGradient>\n    <filter id=\"starFur\" x=\"-12%\" y=\"-10%\" width=\"124%\" height=\"122%\" color-interpolation-filters=\"sRGB\">\n      <feTurbulence type=\"fractalNoise\" baseFrequency=\".082\" numOctaves=\"2\" seed=\"8\" result=\"noise\"/>\n      <feDisplacementMap in=\"SourceGraphic\" in2=\"noise\" scale=\"4.6\" xChannelSelector=\"R\" yChannelSelector=\"G\"/>\n    </filter>\n    <radialGradient id=\"starShadow\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\"0\" stop-color=\"#8A3D25\" stop-opacity=\".3\"/><stop offset=\"1\" stop-color=\"#8A3D25\" stop-opacity=\"0\"/></radialGradient>\n  </defs>\n  <ellipse cx=\"98\" cy=\"285\" rx=\"76\" ry=\"10\" fill=\"url(#starShadow)\"/>\n  <!-- soft fuzzy body, pointed yellow hood and little plush limbs -->\n  <g filter=\"url(#starFur)\">\n    <path d=\"M97 53C112 69 123 86 143 92C164 100 172 124 159 148C175 166 173 199 155 221C147 245 125 263 98 263C71 263 49 245 41 221C23 199 21 166 35 148C22 124 30 100 51 92C71 86 82 69 97 53Z\" fill=\"url(#starPlush)\"/>\n    <ellipse cx=\"31\" cy=\"191\" rx=\"18\" ry=\"29\" fill=\"url(#starPlush)\"/>\n    <ellipse cx=\"165\" cy=\"191\" rx=\"18\" ry=\"29\" fill=\"url(#starPlush)\"/>\n    <ellipse cx=\"66\" cy=\"246\" rx=\"28\" ry=\"19\" fill=\"url(#starPlush)\"/>\n    <ellipse cx=\"130\" cy=\"246\" rx=\"28\" ry=\"19\" fill=\"url(#starPlush)\"/>\n  </g>\n  <!-- plush shading and tufted stitch marks -->\n  <ellipse cx=\"83\" cy=\"122\" rx=\"51\" ry=\"66\" fill=\"url(#starPlushLight)\" opacity=\".58\"/>\n  <g fill=\"none\" stroke-linecap=\"round\">\n    <path d=\"M48 159C43 178 46 200 56 216\" stroke=\"#D89326\" stroke-width=\"2.4\" opacity=\".26\"/>\n    <path d=\"M148 156C154 174 152 199 143 216\" stroke=\"#D89326\" stroke-width=\"2.4\" opacity=\".24\"/>\n    <path d=\"M59 222C65 230 70 236 76 241\" stroke=\"#FFF4AC\" stroke-width=\"2.2\" opacity=\".46\"/>\n    <path d=\"M138 221C132 230 127 236 121 241\" stroke=\"#FFF1A0\" stroke-width=\"2\" opacity=\".38\"/>\n    <path d=\"M57 111C72 101 84 99 97 99C110 99 122 101 137 111\" stroke=\"#FFF3A8\" stroke-width=\"3.2\" opacity=\".52\"/>\n  </g>\n  <!-- little plush toes -->\n  <g stroke=\"#D89A2D\" stroke-width=\"1.5\" stroke-linecap=\"round\" opacity=\".3\" fill=\"none\">\n    <path d=\"M61 254V260\"/><path d=\"M70 255V261\"/><path d=\"M122 255V261\"/><path d=\"M131 254V260\"/>\n  </g>\n  <!-- peach-pink embroidered face -->\n  <ellipse cx=\"97\" cy=\"142\" rx=\"35.5\" ry=\"32.5\" fill=\"#DA8C2C\" opacity=\".32\"/>\n  <ellipse cx=\"97\" cy=\"142\" rx=\"34\" ry=\"31\" fill=\"url(#starFaceGrad)\"/>\n  <ellipse cx=\"97\" cy=\"140\" rx=\"29\" ry=\"23\" fill=\"#FFE0CD\" opacity=\".2\"/>\n  <!-- rosy cheeks -->\n  <ellipse cx=\"66\" cy=\"151\" rx=\"12.5\" ry=\"9\" fill=\"url(#starBlush)\"/>\n  <ellipse cx=\"128\" cy=\"151\" rx=\"12.5\" ry=\"9\" fill=\"url(#starBlush)\"/>\n  <!-- brows -->\n  <path d=\"M76 125C79 122.5 84 122.3 87 123.8\" fill=\"none\" stroke=\"#9A503F\" stroke-width=\"1.5\" stroke-linecap=\"round\" opacity=\".72\"/>\n  <path d=\"M107 123.8C110 122.3 115 122.5 118 125\" fill=\"none\" stroke=\"#9A503F\" stroke-width=\"1.5\" stroke-linecap=\"round\" opacity=\".72\"/>\n  <!-- glossy chocolate eyes -->\n  <g class=\"star-eyes\">\n    <ellipse cx=\"81.5\" cy=\"136.5\" rx=\"5.3\" ry=\"7.2\" fill=\"#3A211D\"/>\n    <ellipse cx=\"112.5\" cy=\"136.5\" rx=\"5.3\" ry=\"7.2\" fill=\"#3A211D\"/>\n    <ellipse cx=\"80.2\" cy=\"134.1\" rx=\"2.05\" ry=\"2.35\" fill=\"#FFFFFF\"/>\n    <ellipse cx=\"111.2\" cy=\"134.1\" rx=\"2.05\" ry=\"2.35\" fill=\"#FFFFFF\"/>\n    <circle cx=\"83.6\" cy=\"139.3\" r=\"1.05\" fill=\"#FFFFFF\" opacity=\".78\"/>\n    <circle cx=\"114.6\" cy=\"139.3\" r=\"1.05\" fill=\"#FFFFFF\" opacity=\".78\"/>\n    <circle cx=\"84.5\" cy=\"133.4\" r=\".62\" fill=\"#D7A8FF\" opacity=\".65\"/>\n    <circle cx=\"115.5\" cy=\"133.4\" r=\".62\" fill=\"#D7A8FF\" opacity=\".65\"/>\n  </g>\n  <!-- tiny surprised “o” mouth -->\n  <ellipse cx=\"97\" cy=\"151.7\" rx=\"3.1\" ry=\"4.15\" fill=\"#7C3438\"/>\n  <ellipse cx=\"97\" cy=\"153.1\" rx=\"1.7\" ry=\"1.35\" fill=\"#D66C74\" opacity=\".9\"/>\n  <!-- orange plastic ring -->\n  <circle cx=\"97\" cy=\"20\" r=\"16\" fill=\"none\" stroke=\"#D15D10\" stroke-width=\"8\" opacity=\".55\"/>\n  <circle cx=\"97\" cy=\"19\" r=\"16\" fill=\"none\" stroke=\"url(#starRingGrad)\" stroke-width=\"6.4\"/>\n  <path d=\"M85 12C88.5 8.2 93 6.8 97.5 6.9\" fill=\"none\" stroke=\"#FFF2B5\" stroke-width=\"1.8\" stroke-linecap=\"round\" opacity=\".8\"/>\n  <!-- golden fabric tag with tiny embroidered Twinkle Twinkle lettering -->\n  <rect x=\"88.5\" y=\"31\" width=\"17\" height=\"45\" rx=\"5.5\" fill=\"url(#starTagGrad)\" stroke=\"#E39B1D\" stroke-width=\"1.2\"/>\n  <path d=\"M91 35.5H103\" stroke=\"#FFEF9B\" stroke-width=\"1.4\" opacity=\".72\" stroke-linecap=\"round\"/>\n  <text x=\"97\" y=\"53\" transform=\"rotate(90 97 53)\" text-anchor=\"middle\" font-family=\"Georgia, serif\" font-style=\"italic\" font-weight=\"700\" font-size=\"6.4\" letter-spacing=\".5\" fill=\"#8B4C20\" opacity=\".9\">Twinkle</text>\n  <!-- dangling golden star charm -->\n  <path d=\"M113 25C128 28 135 36 142 43\" fill=\"none\" stroke=\"#F2AE2E\" stroke-width=\"2.1\" stroke-linecap=\"round\"/>\n  <g class=\"star-charm\" style=\"transform-origin:150px 40px\">\n    <polygon points=\"154,35 158.8,43.3 167.7,42.7 162.2,50.6 167.6,59.6 158.7,58.9 155,68.3 150.2,60.3 140.3,60.4 146.4,51.8 141.9,43.3 150.1,44.8\" fill=\"#D98B1F\" opacity=\".55\"/>\n    <polygon points=\"154,29 160,42.75 174.92,44.2 163.7,54.15 166.93,68.8 154,61.2 141.07,68.8 144.3,54.15 133.08,44.2 148,42.75\" fill=\"url(#starCharmGrad)\" stroke=\"#F1AA28\" stroke-width=\"3.6\" stroke-linejoin=\"round\"/>\n    <ellipse cx=\"150\" cy=\"43\" rx=\"4.4\" ry=\"2.8\" fill=\"#FFF6B5\" opacity=\".72\" transform=\"rotate(-25 150 43)\"/>\n    <circle cx=\"154\" cy=\"51\" r=\"1.8\" fill=\"#F2A11F\" opacity=\".6\"/><circle cx=\"160\" cy=\"47\" r=\"1.1\" fill=\"#F2A11F\" opacity=\".46\"/>\n  </g>\n  <!-- a couple of tiny star sparkles near the plush -->\n  <g class=\"star-twinkles\">\n    <path d=\"M28 108L30.7 116.3L39 119L30.7 121.7L28 130L25.3 121.7L17 119L25.3 116.3Z\" fill=\"#FFF4A8\"/>\n    <path d=\"M174 127L176 133.5L182.5 135.5L176 137.5L174 144L172 137.5L165.5 135.5L172 133.5Z\" fill=\"#FFE9A1\" opacity=\".9\"/>\n  </g>\n</svg>"
+});
+const CAKE_ART = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 360\" aria-hidden=\"true\">\n  <defs>\n    <radialGradient id=\"ckShadow\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\"0\" stop-color=\"#9D6A4A\" stop-opacity=\".32\"/><stop offset=\".65\" stop-color=\"#B78362\" stop-opacity=\".15\"/><stop offset=\"1\" stop-color=\"#B78362\" stop-opacity=\"0\"/></radialGradient>\n    <linearGradient id=\"ckPlate\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#FFF7EC\"/><stop offset=\".55\" stop-color=\"#FBD9DC\"/><stop offset=\"1\" stop-color=\"#EDA9BE\"/></linearGradient>\n    <linearGradient id=\"ckPlateRim\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#F4B8C8\"/><stop offset=\".5\" stop-color=\"#FFF1E7\"/><stop offset=\"1\" stop-color=\"#F1AEBD\"/></linearGradient>\n    <linearGradient id=\"ckButter\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#FFE9B8\"/><stop offset=\".55\" stop-color=\"#FFD691\"/><stop offset=\"1\" stop-color=\"#F3B976\"/></linearGradient>\n    <linearGradient id=\"ckStrawBody\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#FFD4DB\"/><stop offset=\".55\" stop-color=\"#FFB1C1\"/><stop offset=\"1\" stop-color=\"#F58DA7\"/></linearGradient>\n    <linearGradient id=\"ckPinkFrost\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#FFD4E1\"/><stop offset=\".5\" stop-color=\"#FFA8C1\"/><stop offset=\"1\" stop-color=\"#FA87A9\"/></linearGradient>\n    <linearGradient id=\"ckCream\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#FFFFFA\"/><stop offset=\".55\" stop-color=\"#FFF5E3\"/><stop offset=\"1\" stop-color=\"#FFE7C8\"/></linearGradient>\n    <radialGradient id=\"ckBerry\" cx=\".36\" cy=\".3\" r=\".78\"><stop offset=\"0\" stop-color=\"#FF9D8F\"/><stop offset=\".32\" stop-color=\"#FA5864\"/><stop offset=\".74\" stop-color=\"#E42D4B\"/><stop offset=\"1\" stop-color=\"#B81939\"/></radialGradient>\n    <linearGradient id=\"ckLeaf\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#9BDD8D\"/><stop offset=\"1\" stop-color=\"#4AAE69\"/></linearGradient>\n    <radialGradient id=\"ckBlue\" cx=\".34\" cy=\".28\" r=\".8\"><stop offset=\"0\" stop-color=\"#B6D1FF\"/><stop offset=\".38\" stop-color=\"#788CF3\"/><stop offset=\"1\" stop-color=\"#384AB0\"/></radialGradient>\n    <radialGradient id=\"ckFlame\" cx=\".5\" cy=\".68\" r=\".62\"><stop offset=\"0\" stop-color=\"#FFFBD0\"/><stop offset=\".36\" stop-color=\"#FFE264\"/><stop offset=\".72\" stop-color=\"#FFAE32\"/><stop offset=\"1\" stop-color=\"#FF7D2C\"/></radialGradient>\n    <linearGradient id=\"ckCandlePink\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#F295B1\"/><stop offset=\".42\" stop-color=\"#FFD5E0\"/><stop offset=\"1\" stop-color=\"#EE8DAA\"/></linearGradient>\n    <linearGradient id=\"ckCandleMint\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#6FC8B3\"/><stop offset=\".42\" stop-color=\"#C7F5E3\"/><stop offset=\"1\" stop-color=\"#65BEA8\"/></linearGradient>\n    <radialGradient id=\"ckFlameGlow\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\"0\" stop-color=\"#FFE58A\" stop-opacity=\".62\"/><stop offset=\".55\" stop-color=\"#FFD06C\" stop-opacity=\".22\"/><stop offset=\"1\" stop-color=\"#FFD06C\" stop-opacity=\"0\"/></radialGradient>\n    <linearGradient id=\"ckBlade\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\".2\"><stop offset=\"0\" stop-color=\"#F9FCFF\"/><stop offset=\".22\" stop-color=\"#D5E3EF\"/><stop offset=\".55\" stop-color=\"#94AEC2\"/><stop offset=\".8\" stop-color=\"#E2EDF5\"/><stop offset=\"1\" stop-color=\"#7B96AC\"/></linearGradient>\n    <linearGradient id=\"ckHandle\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#D95D80\"/><stop offset=\".28\" stop-color=\"#FFC0CE\"/><stop offset=\".55\" stop-color=\"#FF9BB4\"/><stop offset=\"1\" stop-color=\"#E36C8D\"/></linearGradient>\n    <linearGradient id=\"ckMetal\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#8C9CAE\"/><stop offset=\".38\" stop-color=\"#F8FBFF\"/><stop offset=\".68\" stop-color=\"#B8C8D5\"/><stop offset=\"1\" stop-color=\"#7D90A4\"/></linearGradient>\n    <radialGradient id=\"ckPearl\" cx=\".35\" cy=\".3\" r=\".75\"><stop offset=\"0\" stop-color=\"#FFFFFF\"/><stop offset=\".42\" stop-color=\"#FFE6A3\"/><stop offset=\"1\" stop-color=\"#E9A84F\"/></radialGradient>\n    <g id=\"ckBerryArt\">\n      <path d=\"M0 -17C-13 -21 -23 -11 -22 2C-21 15 -8 28 0 34C8 28 21 15 22 2C23 -11 13 -21 0 -17Z\" fill=\"url(#ckBerry)\" stroke=\"#92303F\" stroke-width=\"2.6\"/>\n      <path d=\"M0 -16C-9 -19 -16 -15 -18 -8C-10 -10 -4 -9 0 -5C4 -9 10 -10 18 -8C16 -15 9 -19 0 -16Z\" fill=\"url(#ckLeaf)\" stroke=\"#2F7D54\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/>\n      <path d=\"M0 -17L-2 -24C1 -27 4 -25 3 -21Z\" fill=\"#3F9962\" stroke=\"#2F7D54\" stroke-width=\"1.3\"/>\n      <g fill=\"#FFE6A0\"><ellipse cx=\"-11\" cy=\"3\" rx=\"1.6\" ry=\"2.4\" transform=\"rotate(-18 -11 3)\"/><ellipse cx=\"10\" cy=\"2\" rx=\"1.6\" ry=\"2.4\" transform=\"rotate(17 10 2)\"/><ellipse cx=\"-6\" cy=\"13\" rx=\"1.5\" ry=\"2.3\" transform=\"rotate(-12 -6 13)\"/><ellipse cx=\"7\" cy=\"11\" rx=\"1.5\" ry=\"2.3\" transform=\"rotate(14 7 11)\"/><ellipse cx=\"0\" cy=\"21\" rx=\"1.4\" ry=\"2.1\"/><ellipse cx=\"-13\" cy=\"-4\" rx=\"1.3\" ry=\"2\" transform=\"rotate(-25 -13 -4)\"/><ellipse cx=\"13\" cy=\"-4\" rx=\"1.3\" ry=\"2\" transform=\"rotate(25 13 -4)\"/></g>\n      <path d=\"M-14 -7C-11 -12 -6 -14 -1 -14\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2.3\" stroke-linecap=\"round\" opacity=\".46\"/>\n    </g>\n    <g id=\"ckBlueArt\">\n      <circle r=\"8.5\" fill=\"url(#ckBlue)\" stroke=\"#2D3A87\" stroke-width=\"2\"/>\n      <path d=\"M-3.5 -3.6C-1.5 -5.5 1.3 -5.7 3.5 -3.8\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.8\" stroke-linecap=\"round\" opacity=\".62\"/>\n      <path d=\"M0 1.5L1.8 4L0 4.8L-1.8 4Z\" fill=\"#2C357D\" opacity=\".65\"/>\n    </g>\n    <!-- The whole decorated cake is drawn once and clipped into two animated pieces. -->\n    <g id=\"ckCakeArt\">\n      <!-- bottom tier: golden butter sponge with strawberry frosting -->\n      <rect x=\"68\" y=\"205\" width=\"224\" height=\"95\" rx=\"28\" fill=\"url(#ckButter)\" stroke=\"#5B3A32\" stroke-width=\"4\"/>\n      <path d=\"M88 270C110 279 150 282 180 282C212 282 246 279 272 269\" fill=\"none\" stroke=\"#E5A45F\" stroke-width=\"2.4\" stroke-linecap=\"round\" opacity=\".55\"/>\n      <ellipse cx=\"180\" cy=\"210\" rx=\"112\" ry=\"23\" fill=\"url(#ckPinkFrost)\" stroke=\"#5B3A32\" stroke-width=\"4\"/>\n      <!-- icing drips on bottom tier -->\n      <g fill=\"url(#ckPinkFrost)\" stroke=\"#5B3A32\" stroke-width=\"3.4\" stroke-linejoin=\"round\">\n        <path d=\"M75 217C75 233 80 248 94 248C108 248 112 232 112 217\" fill=\"none\"/>\n        <path d=\"M121 220C121 239 127 259 142 259C157 259 160 238 160 220\" fill=\"none\"/>\n        <path d=\"M169 222C169 235 174 247 184 247C194 247 197 235 197 222\" fill=\"none\"/>\n        <path d=\"M204 222C204 242 211 257 225 257C239 257 242 240 242 221\" fill=\"none\"/>\n        <path d=\"M250 222C250 235 255 244 265 244C274 244 278 235 278 220\" fill=\"none\"/>\n      </g>\n      <g fill=\"url(#ckPinkFrost)\"><ellipse cx=\"94\" cy=\"224\" rx=\"19\" ry=\"20\"/><ellipse cx=\"141\" cy=\"224\" rx=\"19\" ry=\"30\"/><ellipse cx=\"184\" cy=\"224\" rx=\"14\" ry=\"20\"/><ellipse cx=\"225\" cy=\"224\" rx=\"19\" ry=\"28\"/><ellipse cx=\"265\" cy=\"223\" rx=\"15\" ry=\"18\"/></g>\n      <!-- glossy highlights on frosting -->\n      <g fill=\"#FFFFFF\" opacity=\".3\"><ellipse cx=\"89\" cy=\"233\" rx=\"3.2\" ry=\"6.6\" transform=\"rotate(-10 89 233)\"/><ellipse cx=\"135\" cy=\"242\" rx=\"3.5\" ry=\"8.5\" transform=\"rotate(-8 135 242)\"/><ellipse cx=\"220\" cy=\"242\" rx=\"3.3\" ry=\"7.6\" transform=\"rotate(-7 220 242)\"/><ellipse cx=\"261\" cy=\"231\" rx=\"2.6\" ry=\"5.6\"/></g>\n      <!-- little confetti sprinkles embedded in frosting & sponge -->\n      <g stroke-linecap=\"round\" stroke-width=\"3.2\">\n        <path d=\"M103 272l4-5\" stroke=\"#FF8A9F\"/><path d=\"M116 283l5 1\" stroke=\"#71C8B4\"/><path d=\"M134 276l2 6\" stroke=\"#FFD05B\"/><path d=\"M155 288l5-2\" stroke=\"#8B9BF5\"/>\n        <path d=\"M176 274l1 6\" stroke=\"#FF8A9F\"/><path d=\"M203 287l5-3\" stroke=\"#71C8B4\"/><path d=\"M226 275l-2 6\" stroke=\"#FFD05B\"/><path d=\"M249 283l5-2\" stroke=\"#8B9BF5\"/><path d=\"M268 274l3 5\" stroke=\"#FF8A9F\"/>\n      </g>\n      <!-- strawberry sitting on the right ledge (it will ride out with the slice) -->\n      <use href=\"#ckBerryArt\" transform=\"translate(265 203) scale(.57) rotate(8)\"/>\n      <!-- top tier: strawberry sponge with vanilla cream -->\n      <rect x=\"109\" y=\"137\" width=\"142\" height=\"89\" rx=\"25\" fill=\"url(#ckStrawBody)\" stroke=\"#5B3A32\" stroke-width=\"4\"/>\n      <path d=\"M122 200C143 207 164 210 180 210C201 210 222 207 239 199\" fill=\"none\" stroke=\"#E47B96\" stroke-width=\"2.3\" stroke-linecap=\"round\" opacity=\".55\"/>\n      <ellipse cx=\"180\" cy=\"139\" rx=\"71\" ry=\"16.5\" fill=\"url(#ckCream)\" stroke=\"#5B3A32\" stroke-width=\"4\"/>\n      <!-- cream drips on top tier -->\n      <g fill=\"url(#ckCream)\" stroke=\"#5B3A32\" stroke-width=\"3.1\" stroke-linejoin=\"round\">\n        <path d=\"M116 145C116 157 120 167 131 167C142 167 145 156 145 145\" fill=\"none\"/>\n        <path d=\"M151 149C151 164 156 180 169 180C182 180 185 164 185 149\" fill=\"none\"/>\n        <path d=\"M191 149C191 160 196 169 205 169C214 169 218 158 218 146\" fill=\"none\"/>\n        <path d=\"M222 146C222 160 228 173 237 173C246 173 248 158 247 145\" fill=\"none\"/>\n      </g>\n      <g fill=\"url(#ckCream)\"><ellipse cx=\"131\" cy=\"151\" rx=\"15\" ry=\"16\"/><ellipse cx=\"169\" cy=\"151\" rx=\"16\" ry=\"28\"/><ellipse cx=\"205\" cy=\"150\" rx=\"13\" ry=\"18\"/><ellipse cx=\"237\" cy=\"150\" rx=\"12\" ry=\"22\"/></g>\n      <g fill=\"#FFFFFF\" opacity=\".55\"><ellipse cx=\"164\" cy=\"165\" rx=\"2.6\" ry=\"6.5\"/><ellipse cx=\"126\" cy=\"155\" rx=\"2.2\" ry=\"5\"/><ellipse cx=\"232\" cy=\"160\" rx=\"2\" ry=\"5.4\"/></g>\n      <!-- gold pearls around the ledge -->\n      <circle cx=\"258\" cy=\"225\" r=\"4.2\" fill=\"url(#ckPearl)\" stroke=\"#B47827\" stroke-width=\"1.2\"/><circle cx=\"247\" cy=\"229\" r=\"3.5\" fill=\"url(#ckPearl)\" stroke=\"#B47827\" stroke-width=\"1\"/><circle cx=\"272\" cy=\"229\" r=\"3.4\" fill=\"url(#ckPearl)\" stroke=\"#B47827\" stroke-width=\"1\"/><circle cx=\"98\" cy=\"224\" r=\"3.8\" fill=\"url(#ckPearl)\" stroke=\"#B47827\" stroke-width=\"1.1\"/><circle cx=\"108\" cy=\"228\" r=\"3.1\" fill=\"url(#ckPearl)\" stroke=\"#B47827\" stroke-width=\"1\"/>\n      <!-- piped rosette kisses on the left ledge -->\n      <g stroke=\"#5B3A32\" stroke-width=\"2.7\" stroke-linejoin=\"round\"><path d=\"M126 213C118 208 120 197 130 195C131 186 146 185 149 194C159 197 159 208 151 213C143 218 133 218 126 213Z\" fill=\"#FFF3DF\"/><path d=\"M130 201C135 196 143 195 149 199C144 204 137 206 130 201Z\" fill=\"#FFD8E0\" stroke=\"none\" opacity=\".8\"/></g>\n      <!-- two striped birthday candles -->\n      <g>\n        <ellipse cx=\"164\" cy=\"136\" rx=\"16\" ry=\"5\" fill=\"url(#ckFlameGlow)\"/><ellipse cx=\"196\" cy=\"136\" rx=\"16\" ry=\"5\" fill=\"url(#ckFlameGlow)\"/>\n        <g class=\"ck-flame ck-flame-a\" style=\"transform-origin:166px 107px\"><path d=\"M166 92C172 99 175 106 172 112C170 116 162 117 158 112C154 106 160 101 166 92Z\" fill=\"url(#ckFlame)\" stroke=\"#EE8A2B\" stroke-width=\"1.5\"/><path d=\"M165 102C168 106 167 111 164 112C161 111 162 107 165 102Z\" fill=\"#FFFDD8\" opacity=\".9\"/></g>\n        <g class=\"ck-flame ck-flame-b\" style=\"transform-origin:198px 107px\"><path d=\"M196 92C202 99 204 105 201 111C198 115 191 116 188 111C184 106 190 101 196 92Z\" fill=\"url(#ckFlame)\" stroke=\"#EE8A2B\" stroke-width=\"1.5\"/><path d=\"M195 102C197 105 197 109 195 110C192 109 193 106 195 102Z\" fill=\"#FFFDD8\" opacity=\".9\"/></g>\n        <rect x=\"159\" y=\"112\" width=\"14\" height=\"31\" rx=\"4\" fill=\"url(#ckCandlePink)\" stroke=\"#7A4351\" stroke-width=\"2.3\"/>\n        <path d=\"M160 120L171 115M160 128L171 123M160 136L171 131\" stroke=\"#FFFFFF\" stroke-width=\"3\" opacity=\".7\"/>\n        <rect x=\"190\" y=\"113\" width=\"14\" height=\"30\" rx=\"4\" fill=\"url(#ckCandleMint)\" stroke=\"#356A64\" stroke-width=\"2.3\"/>\n        <path d=\"M190 122L202 117M190 130L202 125M190 138L202 133\" stroke=\"#FFFFFF\" stroke-width=\"3\" opacity=\".7\"/>\n        <path d=\"M166 112V118\" stroke=\"#6E4140\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><path d=\"M197 113V119\" stroke=\"#385E5D\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>\n      </g>\n      <!-- fresh fruit on top -->\n      <use href=\"#ckBerryArt\" transform=\"translate(143 125) scale(.57) rotate(-12)\"/>\n      <use href=\"#ckBerryArt\" transform=\"translate(180 123) scale(.72)\"/>\n      <use href=\"#ckBlueArt\" transform=\"translate(197 134) scale(.85)\"/>\n      <use href=\"#ckBlueArt\" transform=\"translate(207 136) scale(.64)\"/>\n      <use href=\"#ckBlueArt\" transform=\"translate(114 204) scale(.78)\"/>\n      <path d=\"M151 133C143 125 137 125 133 128C140 129 145 132 151 133Z\" fill=\"url(#ckLeaf)\" stroke=\"#2F7D54\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/>\n      <path d=\"M198 134C204 126 209 126 213 129C207 129 202 131 198 134Z\" fill=\"url(#ckLeaf)\" stroke=\"#2F7D54\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/>\n      <!-- sugar sparkle dots -->\n      <g fill=\"#FFFFFF\" opacity=\".8\"><circle cx=\"174\" cy=\"119\" r=\"1.5\"/><circle cx=\"152\" cy=\"154\" r=\"1.2\"/><circle cx=\"214\" cy=\"150\" r=\"1.25\"/><circle cx=\"91\" cy=\"236\" r=\"1.25\"/><circle cx=\"223\" cy=\"240\" r=\"1.35\"/><circle cx=\"250\" cy=\"149\" r=\"1.2\"/></g>\n    </g>\n    <clipPath id=\"ckLeftClip\"><polygon points=\"0,0 222.67,0 197.55,360 0,360\"/></clipPath>\n    <clipPath id=\"ckRightClip\"><polygon points=\"222.67,0 360,0 360,360 197.55,360\"/></clipPath>\n  </defs>\n  <!-- background glow behind the cake -->\n  <ellipse cx=\"183\" cy=\"313\" rx=\"162\" ry=\"34\" fill=\"#EBC79A\" opacity=\".24\"/>\n  <!-- pretty plate stays still -->\n  <ellipse cx=\"180\" cy=\"303\" rx=\"144\" ry=\"23\" fill=\"url(#ckPlateRim)\" stroke=\"#6A443D\" stroke-width=\"3.6\"/>\n  <ellipse cx=\"180\" cy=\"297\" rx=\"126\" ry=\"17.5\" fill=\"url(#ckPlate)\"/>\n  <path d=\"M80 293C119 284 213 282 282 294\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2.4\" stroke-linecap=\"round\" opacity=\".65\"/>\n  <!-- main cake (left) and slice (right) are the same art clipped along the cut line -->\n  <g clip-path=\"url(#ckLeftClip)\">\n    <use href=\"#ckCakeArt\"/>\n    <path class=\"ck-cut-edge ck-cut-edge-left\" d=\"M214 125L201.7 300\" fill=\"none\" stroke=\"#FFF3D6\" stroke-width=\"4.2\" stroke-linecap=\"round\" opacity=\"0\"/>\n  </g>\n  <g class=\"ck-slice\" style=\"transform-origin:252px 300px\">\n    <g clip-path=\"url(#ckRightClip)\">\n      <use href=\"#ckCakeArt\"/>\n      <path class=\"ck-cut-edge ck-cut-edge-right\" d=\"M214 125L201.7 300\" fill=\"none\" stroke=\"#FFF6E0\" stroke-width=\"4.6\" stroke-linecap=\"round\" opacity=\"0\"/>\n    </g>\n  </g>\n  <!-- crumb / sparkle accents appear when the slice leaves -->\n  <g class=\"ck-sparkles\" style=\"opacity:0\">\n    <path d=\"M211 205L214 215L224 218L214 221L211 231L208 221L198 218L208 215Z\" fill=\"#FFE07A\"/>\n    <path d=\"M211 249L213.4 256.6L221 259L213.4 261.4L211 269L208.6 261.4L201 259L208.6 256.6Z\" fill=\"#FFF7D6\"/>\n    <path d=\"M200 174L202 180L208 182L202 184L200 190L198 184L192 182L198 180Z\" fill=\"#FFC7D4\"/>\n    <circle cx=\"222\" cy=\"186\" r=\"2.2\" fill=\"#FFD05B\"/><circle cx=\"195\" cy=\"242\" r=\"2\" fill=\"#FF9DB1\"/><circle cx=\"224\" cy=\"273\" r=\"1.8\" fill=\"#FFD05B\"/>\n  </g>\n  <!-- knife: local origin is the blade tip; JS moves it along the cut -->\n  <g class=\"cake-knife\" style=\"opacity:0\">\n    <path d=\"M0 0L-12 -24L-17 -108C-18 -119 -12 -127 -2 -128L19 -128C27 -127 30 -119 28 -108L12 -22C9 -10 5 -3 0 0Z\" fill=\"url(#ckBlade)\" stroke=\"#405266\" stroke-width=\"3.4\" stroke-linejoin=\"round\"/>\n    <path d=\"M-3 -22L16 -24L10 -101L-11 -102Z\" fill=\"#FFFFFF\" opacity=\".2\"/>\n    <path d=\"M-9 -40L4 -46M-12 -69L7 -76\" stroke=\"#FFFFFF\" stroke-width=\"2.3\" stroke-linecap=\"round\" opacity=\".56\"/>\n    <rect x=\"-6\" y=\"-149\" width=\"38\" height=\"26\" rx=\"8\" fill=\"url(#ckMetal)\" stroke=\"#405266\" stroke-width=\"3.2\"/>\n    <rect x=\"0\" y=\"-228\" width=\"26\" height=\"88\" rx=\"13\" fill=\"url(#ckHandle)\" stroke=\"#6F3048\" stroke-width=\"3.4\"/>\n    <path d=\"M7 -215V-153\" stroke=\"#FFE6ED\" stroke-width=\"3.3\" stroke-linecap=\"round\" opacity=\".64\"/>\n    <circle cx=\"13\" cy=\"-207\" r=\"3.2\" fill=\"#FFE7A5\" stroke=\"#B87836\" stroke-width=\"1.2\"/><circle cx=\"13\" cy=\"-172\" r=\"3.2\" fill=\"#FFE7A5\" stroke=\"#B87836\" stroke-width=\"1.2\"/><circle cx=\"13\" cy=\"-158\" r=\"3.2\" fill=\"#FFE7A5\" stroke=\"#B87836\" stroke-width=\"1.2\"/>\n    <path d=\"M8 -165L5 -124\" stroke=\"#FFFFFF\" stroke-width=\"2.4\" stroke-linecap=\"round\" opacity=\".5\"/>\n  </g>\n</svg>";
+
+/* ============================================================================
+   EXPERIENCE EXTRAS
+   1) Real-looking cartoon gifts that launch out of the illustrated blind box.
+   2) A dressing-room runway: the dressed doll rotates a full turn in the centre.
+   3) A cake-cutting moment: knife slices, the strawberry-topped wedge slides free.
+   4) The final “我想对你说” note arrives line by line.
+   GIFT_ART and CAKE_ART are injected above this block by apply_experience.py.
+   ============================================================================ */
+
+const GIFT_VISUALS = {
+  camera:   { label:'柯达 FunSaver 一次性胶卷相机', w:262, h:167.0, finalY:.404, duration:2680, radiusX:132, radiusY:100, colors:['#FFD86B','#FF8FA3','#FFFFFF','#8ADFF1','#FFE7A8'] },
+  lipglaze: { label:'蜜丝婷微醺持色双头唇釉',       w:142, h:268.22,finalY:.399, duration:2640, radiusX:82,  radiusY:132, colors:['#FFD1DE','#FF91AD','#FFFFFF','#FFE7A8','#F7B2D4'] },
+  star:     { label:'星星人毛绒挂件',               w:178, h:277.68,finalY:.402, duration:2800, radiusX:105, radiusY:132, colors:['#FFE06B','#FFF4B0','#FF9DB1','#FFFFFF','#FFC84D'] }
+};
+
+function giftRevealFrames(art, dx, dy, k){
+  const P = 'perspective(900px) ';
+  if(art === 'lipglaze'){
+    return [
+      { offset:0, opacity:1, easing:MOTION_EASE.out,    transform:`${P}translate3d(${dx}px,${dy}px,0) rotateX(4deg) rotateY(-52deg) rotateZ(-15deg) scale(.22)` },
+      { offset:.18, opacity:1, easing:MOTION_EASE.out,   transform:`${P}translate3d(${dx*.42}px,${dy*.11}px,0) rotateX(-3deg) rotateY(38deg) rotateZ(12deg) scale(.68)` },
+      { offset:.37, opacity:1, easing:MOTION_EASE.inOut, transform:`${P}translate3d(${8*k}px,${-32*k}px,0) rotateX(2deg) rotateY(-18deg) rotateZ(-6deg) scale(1.065)` },
+      { offset:.52, opacity:1, easing:MOTION_EASE.inOut, transform:`${P}translate3d(${2*k}px,${7*k}px,0) rotateX(0deg) rotateY(12deg) rotateZ(2deg) scale(.975)` },
+      { offset:.67, opacity:1, easing:MOTION_EASE.inOut, transform:`${P}translate3d(0px,${-8*k}px,0) rotateX(0deg) rotateY(-5deg) rotateZ(-7deg) scale(1.018)` },
+      { offset:.80, opacity:1, easing:MOTION_EASE.out,   transform:`${P}translate3d(0px,0px,0) rotateX(0deg) rotateY(0deg) rotateZ(-9deg) scale(1)` },
+      { offset:.90, opacity:1, easing:MOTION_EASE.inOut, transform:`${P}translate3d(0px,${-5*k}px,0) rotateX(0deg) rotateY(0deg) rotateZ(-8deg) scale(1.012)` },
+      { offset:1, opacity:0,                             transform:`${P}translate3d(0px,${-20*k}px,0) rotateX(0deg) rotateY(0deg) rotateZ(-5deg) scale(1.035)` }
+    ];
+  }
+  if(art === 'star'){
+    return [
+      { offset:0, opacity:1, easing:MOTION_EASE.out,    transform:`${P}translate3d(${dx}px,${dy}px,0) rotateX(4deg) rotateY(-24deg) rotateZ(-16deg) scale(.22)` },
+      { offset:.16, opacity:1, easing:MOTION_EASE.out,   transform:`${P}translate3d(${dx*.45}px,${dy*.09}px,0) rotateX(-3deg) rotateY(16deg) rotateZ(13deg) scale(.68)` },
+      { offset:.36, opacity:1, easing:MOTION_EASE.inOut, transform:`${P}translate3d(${6*k}px,${-42*k}px,0) rotateX(2deg) rotateY(8deg) rotateZ(9deg) scale(1.09)` },
+      { offset:.50, opacity:1, easing:MOTION_EASE.inOut, transform:`${P}translate3d(${2*k}px,${12*k}px,0) rotateX(0deg) rotateY(-4deg) rotateZ(-6deg) scale(.94)` },
+      { offset:.63, opacity:1, easing:MOTION_EASE.inOut, transform:`${P}translate3d(0px,${-12*k}px,0) rotateX(0deg) rotateY(3deg) rotateZ(4.5deg) scale(1.04)` },
+      { offset:.75, opacity:1, easing:MOTION_EASE.inOut, transform:`${P}translate3d(0px,${3*k}px,0) rotateX(0deg) rotateY(0deg) rotateZ(-2deg) scale(.985)` },
+      { offset:.87, opacity:1, easing:MOTION_EASE.inOut, transform:`${P}translate3d(0px,${-3*k}px,0) rotateX(0deg) rotateY(0deg) rotateZ(1.2deg) scale(1.012)` },
+      { offset:1, opacity:0,                             transform:`${P}translate3d(0px,${-20*k}px,0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1.035)` }
+    ];
+  }
+  // Kodak FunSaver: cheeky pop, flash, settle with a happy tilt
+  return [
+    { offset:0, opacity:1, easing:MOTION_EASE.out,    transform:`${P}translate3d(${dx}px,${dy}px,0) rotateX(8deg) rotateY(-34deg) rotateZ(-8deg) scale(.22)` },
+    { offset:.18, opacity:1, easing:MOTION_EASE.out,   transform:`${P}translate3d(${dx*.48}px,${dy*.10}px,0) rotateX(-6deg) rotateY(24deg) rotateZ(8deg) scale(.7)` },
+    { offset:.37, opacity:1, easing:MOTION_EASE.inOut, transform:`${P}translate3d(${10*k}px,${-34*k}px,0) rotateX(5deg) rotateY(14deg) rotateZ(-5deg) scale(1.075)` },
+    { offset:.51, opacity:1, easing:MOTION_EASE.inOut, transform:`${P}translate3d(${3*k}px,${8*k}px,0) rotateX(-2deg) rotateY(-8deg) rotateZ(3deg) scale(.965)` },
+    { offset:.64, opacity:1, easing:MOTION_EASE.inOut, transform:`${P}translate3d(0px,${-10*k}px,0) rotateX(1deg) rotateY(4deg) rotateZ(-2deg) scale(1.028)` },
+    { offset:.76, opacity:1, easing:MOTION_EASE.inOut, transform:`${P}translate3d(0px,0px,0) rotateX(0deg) rotateY(-3deg) rotateZ(-3deg) scale(1.005)` },
+    { offset:.89, opacity:1, easing:MOTION_EASE.inOut, transform:`${P}translate3d(0px,${-4*k}px,0) rotateX(0deg) rotateY(-2deg) rotateZ(-2.4deg) scale(1.012)` },
+    { offset:1, opacity:0,                             transform:`${P}translate3d(0px,${-20*k}px,0) rotateX(0deg) rotateY(0deg) rotateZ(-1deg) scale(1.035)` }
+  ];
+}
+
+function playGiftChildExtras(obj, art, state){
+  const keep = (anim)=>{ if(anim) state.anims.push(anim); return anim; };
+  const q = sel => obj.querySelector(sel);
+  if(art === 'camera'){
+    const flash = q('.cam-flash-burst');
+    if(flash){
+      keep(flash.animate([
+        { opacity:0, transform:'scale(.22) rotate(-24deg)', offset:0, easing:MOTION_EASE.out },
+        { opacity:1, transform:'scale(1.06) rotate(8deg)', offset:.34, easing:MOTION_EASE.inOut },
+        { opacity:0, transform:'scale(1.48) rotate(30deg)', offset:1 }
+      ], { duration:660, delay:540, fill:'both' }));
+    }
+    const glint = q('.cam-lens-glint');
+    if(glint){
+      keep(glint.animate([
+        { opacity:0, transform:'scale(.35) rotate(-20deg)', offset:0, easing:MOTION_EASE.out },
+        { opacity:1, transform:'scale(1.15) rotate(10deg)', offset:.34, easing:MOTION_EASE.inOut },
+        { opacity:.22, transform:'scale(.8) rotate(25deg)', offset:.56, easing:MOTION_EASE.inOut },
+        { opacity:1, transform:'scale(1.2) rotate(38deg)', offset:.76, easing:MOTION_EASE.inOut },
+        { opacity:0, transform:'scale(.45) rotate(58deg)', offset:1 }
+      ], { duration:840, delay:930, fill:'both' }));
+    }
+  } else if(art === 'lipglaze'){
+    const glint = q('.lip-glint');
+    if(glint){
+      keep(glint.animate([
+        { opacity:0, transform:'translateX(10px)', offset:0, easing:MOTION_EASE.inOut },
+        { opacity:.92, transform:'translateX(98px)', offset:.46, easing:MOTION_EASE.inOut },
+        { opacity:0, transform:'translateX(190px)', offset:1 }
+      ], { duration:820, delay:930, fill:'both' }));
+    }
+  } else if(art === 'star'){
+    const charm = q('.star-charm');
+    if(charm){
+      keep(charm.animate([
+        { transform:'rotate(-24deg)', offset:0, easing:MOTION_EASE.inOut },
+        { transform:'rotate(24deg)', offset:.24, easing:MOTION_EASE.inOut },
+        { transform:'rotate(-17deg)', offset:.46, easing:MOTION_EASE.inOut },
+        { transform:'rotate(11deg)', offset:.68, easing:MOTION_EASE.inOut },
+        { transform:'rotate(-5deg)', offset:.85, easing:MOTION_EASE.out },
+        { transform:'rotate(0deg)', offset:1 }
+      ], { duration:1650, delay:240, fill:'both' }));
+    }
+    const tw = q('.star-twinkles');
+    if(tw){
+      keep(tw.animate([
+        { opacity:0, offset:0 }, { opacity:1, offset:.3 }, { opacity:.38, offset:.58 }, { opacity:1, offset:.82 }, { opacity:.9, offset:1 }
+      ], { duration:1600, delay:930, fill:'both' }));
+    }
+  }
+}
+
+function spawnGiftSparkles(scene, art, cx, cy, k, state){
+  const style = GIFT_VISUALS[art];
+  const N = art === 'lipglaze' ? 11 : 13;
+  for(let i=0;i<N;i++){
+    const ang = -Math.PI*0.04 + i * (Math.PI*1.92/(N-1));
+    const wobble = 0.82 + ((i*37)%11)/24;
+    const r = Math.min(style.radiusX, style.radiusY) * (0.58 + wobble*.34) * k;
+    const sx = Math.cos(ang) * style.radiusX * k * (.62 + (i%3)*.07);
+    const sy = Math.sin(ang) * style.radiusY * k * (.60 + ((i+1)%3)*.075);
+    const dx = Math.cos(ang) * (46 + wobble*28) * k;
+    const dy = Math.sin(ang) * (46 + wobble*28) * k;
+    const size = (i%4===0 ? 15 : i%4===1 ? 11 : i%4===2 ? 8 : 5.5) * k;
+    const s = document.createElement('i');
+    s.className = 'gift-sparkle' + ((i%4===2 || i%4===3) ? ' dot' : '');
+    s.style.left = (cx + sx) + 'px';
+    s.style.top = (cy + sy) + 'px';
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    s.style.marginLeft = (-size/2) + 'px';
+    s.style.marginTop = (-size/2) + 'px';
+    s.style.background = style.colors[i % style.colors.length];
+    scene.appendChild(s);
+    const a = s.animate([
+      { opacity:0, transform:'translate3d(0,0,0) scale(.2) rotate(0deg)', offset:0, easing:MOTION_EASE.out },
+      { opacity:1, transform:`translate3d(${dx*.52}px,${dy*.52}px,0) scale(1.16) rotate(82deg)`, offset:.36, easing:MOTION_EASE.inOut },
+      { opacity:0, transform:`translate3d(${dx}px,${dy-8*k}px,0) scale(.42) rotate(170deg)`, offset:1 }
+    ], { duration:760 + (i%3)*130, delay:360 + i*24, fill:'none' });
+    state.anims.push(a);
+  }
+}
+
+/* 在开盲盒页：真实的卡通物件从背景大礼盒的盒口跳出来。
+   前景的盒面副本遮住物件下半部，所以它确实是从盒子里升起的，而不是贴在盒子上。 */
+function showGiftInPage(page, idx, done){
+  const gift = GIFTS[idx];
+  const art = gift.art || 'camera';
+  const look = GIFT_VISUALS[art] || GIFT_VISUALS.camera;
+  if(page._giftCleanup){ page._giftCleanup(); page._giftCleanup = null; }
+  page.querySelectorAll('.gift-scene,.giftbox,.gift-pop').forEach(el=>el.remove());
+
+  const W = stage.clientWidth, H = stage.clientHeight, k = W / 470;
+  const w = look.w * k, h = look.h * k;
+  const finalX = W * .50, finalY = H * look.finalY;
+  const boxX = W * (170 / 470), startY = H * .692;
+  const dx = boxX - finalX, dy = startY - finalY;
+  const reduce = motionReduced();
+
+  const scene = document.createElement('div');
+  scene.className = 'gift-scene';
+  scene.dataset.gift = art;
+  const foreground = document.createElement('div');
+  foreground.className = 'gift-box-foreground';
+  foreground.style.backgroundImage = pages[10].style.backgroundImage;
+  const anchor = document.createElement('div');
+  anchor.className = 'gift-anchor';
+  anchor.style.left = finalX + 'px'; anchor.style.top = finalY + 'px';
+  const obj = document.createElement('div');
+  obj.className = 'gift-object gift-' + art;
+  obj.setAttribute('role','img'); obj.setAttribute('aria-label', look.label);
+  obj.style.width = w + 'px'; obj.style.height = h + 'px';
+  obj.style.marginLeft = (-w/2) + 'px'; obj.style.marginTop = (-h/2) + 'px';
+  obj.innerHTML = GIFT_ART[art];
+  anchor.appendChild(obj);
+  scene.appendChild(anchor);
+  scene.appendChild(foreground);
+  page.appendChild(scene);
+
+  const state = { anims:[], timers:[], closed:false };
+  const cleanup = ()=>{
+    if(state.closed) return;
+    state.closed = true;
+    state.timers.forEach(clearTimeout); state.timers = [];
+    state.anims.forEach(a=>{ try{ a.cancel(); }catch(e){} }); state.anims = [];
+    try{ scene.remove(); }catch(e){}
+    page.dataset.giftActive = '0'; page.dataset.giftDone = '1';
+    if(page._giftCleanup === cleanup) page._giftCleanup = null;
+  };
+  page._giftCleanup = cleanup;
+  page.dataset.giftActive = '1'; page.dataset.giftDone = '0'; page.dataset.giftArt = art;
+  page._lastGift = { art, name:gift.name, duration: reduce ? 1700 : look.duration, reduced:reduce };
+
+  if(reduce){
+    // Reduced motion: no jump/twirl; the real object simply appears in place with a gentle fade.
+    const a = obj.animate([{opacity:0,offset:0},{opacity:1,offset:.16},{opacity:1,offset:.84},{opacity:0,offset:1}], {duration:1700,easing:'linear',fill:'both'});
+    state.anims.push(a);
+    state.timers.push(setTimeout(()=>{ cleanup(); if(done) done(); }, 1710));
+    return;
+  }
+
+  const reveal = obj.animate(giftRevealFrames(art, dx, dy, k), { duration:look.duration, easing:'linear', fill:'both' });
+  state.anims.push(reveal);
+  playGiftChildExtras(obj, art, state);
+  spawnGiftSparkles(scene, art, finalX, finalY, k, state);
+  state.timers.push(setTimeout(()=>{ cleanup(); if(done) done(); }, look.duration + 20));
+}
+
+/* ============================================================================
+   RUNWAY — after finishing the wardrobe, the dressed doll gets a twirl in the spotlight
+   ============================================================================ */
+let runwayState = null;
+function startRunwayShowcase(){
+  if(runwayState && runwayState.active) return;
+  const W = stage.clientWidth, H = stage.clientHeight, k = W / 470;
+  let overlay = document.getElementById('runwayOverlay');
+  if(!overlay){ overlay = document.createElement('div'); overlay.id = 'runwayOverlay'; overlay.setAttribute('aria-hidden','true'); stage.appendChild(overlay); }
+  const pw = W * .685, ph = H * .78, top = Math.max(92, H * .145), left = (W - pw) / 2;
+  const page = pages[4];
+
+  overlay.innerHTML = '<div class="runway-title">换装完成</div>'
+    + '<div class="runway-sub">转个圈，看看今天的穿搭吧</div>'
+    + '<div class="runway-frame"><div class="runway-portrait"><div class="runway-backdrop"></div><div class="runway-turn"><div class="runway-scene"></div></div></div></div>'
+    + '<div class="runway-hint">轻触任意处继续 →</div>';
+  const title = overlay.querySelector('.runway-title'), sub = overlay.querySelector('.runway-sub'), hint = overlay.querySelector('.runway-hint');
+  const frame = overlay.querySelector('.runway-frame'), turn = overlay.querySelector('.runway-turn'), scene = overlay.querySelector('.runway-scene');
+  frame.style.left = left + 'px'; frame.style.top = top + 'px'; frame.style.width = pw + 'px'; frame.style.height = ph + 'px';
+
+  // Work out the bounding box of the actual doll + every garment/accessory currently worn,
+  // so the close-up is always centred and never crops the chosen look.
+  let minX = 17*k, minY = 263*k, maxX = 148*k, maxY = 506*k;
+  const layer = page.querySelector('.sticker-layer');
+  const clones = [];
+  if(layer){
+    layer.querySelectorAll('.sticker').forEach(el=>{
+      const key = el.dataset.key;
+      if(!key || !Object.prototype.hasOwnProperty.call(worn, key)) return;
+      const s = worn[key];
+      if(!s || !isFinite(s.left) || !isFinite(s.top) || !isFinite(s.w)) return;
+      const img = el.querySelector('img');
+      const iw = img ? img.naturalWidth : 0, ih = img ? img.naturalHeight : 0;
+      if(!iw || !ih) return;
+      const wpx = s.w/100*W, hpx = wpx * ih / iw;
+      const cx = s.left/100*W, cy = s.top/100*H;
+      minX = Math.min(minX, cx - wpx/2); maxX = Math.max(maxX, cx + wpx/2);
+      minY = Math.min(minY, cy - hpx/2); maxY = Math.max(maxY, cy + hpx/2);
+    });
+    layer.querySelectorAll('.sticker').forEach(el=>{
+      const key = el.dataset.key;
+      if(key && Object.prototype.hasOwnProperty.call(worn, key)){
+        const c = el.cloneNode(true); c.classList.remove('is-dragging'); clones.push(c);
+      }
+    });
+  }
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, bw = Math.max(40, maxX - minX), bh = Math.max(40, maxY - minY);
+  const s = Math.min((pw - 30*k) / bw, (ph - 24*k) / bh, 2.03);
+  scene.style.width = W + 'px'; scene.style.height = H + 'px';
+  scene.style.backgroundImage = page.style.backgroundImage;
+  scene.style.transform = `translate(${(pw/2 - cx*s).toFixed(2)}px, ${(ph/2 - cy*s).toFixed(2)}px) scale(${s.toFixed(4)})`;
+  clones.forEach(c=>scene.appendChild(c));
+
+  overlay.classList.add('show');
+  overlay.dataset.state = 'entering';
+  overlay.dataset.worn = Object.keys(worn).join(',');
+  const state = { active:true, overlay, anims:[], timers:[], reduced:motionReduced() };
+  runwayState = state;
+  overlay.onclick = ()=>finishRunwayShowcase();
+  const add = (el, kf, timing)=>{
+    const a = el.animate(kf, Object.assign({fill:'both'}, timing));
+    state.anims.push(a); return a;
+  };
+  const fadeIn = add(overlay, [{opacity:0},{opacity:1}], {duration:state.reduced ? 170 : 220, easing:MOTION_EASE.out});
+
+  if(state.reduced){
+    overlay.dataset.state = 'static';
+    state.timers.push(setTimeout(finishRunwayShowcase, 1150));
+    return;
+  }
+
+  add(title, [{opacity:0,transform:'translate3d(0,10px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}], {duration:420,delay:70,easing:MOTION_EASE.out});
+  add(sub, [{opacity:0,transform:'translate3d(0,8px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}], {duration:420,delay:140,easing:MOTION_EASE.out});
+  add(hint, [{opacity:0},{opacity:1}], {duration:320,delay:1500,easing:'ease'});
+  add(frame, [
+    {opacity:0,transform:'translate3d(0,24px,0) scale(.86) rotate(-1.8deg)',offset:0,easing:MOTION_EASE.drawer},
+    {opacity:1,transform:'translate3d(0,-3px,0) scale(1.018) rotate(.4deg)',offset:.7,easing:MOTION_EASE.inOut},
+    {opacity:1,transform:'translate3d(0,0,0) scale(1) rotate(0deg)',offset:1}
+  ], {duration:500});
+
+  // One full graceful turn. Strong ease-in-out starts and lands softly like a real twirl.
+  const spin = add(turn, [
+    {transform:'translate3d(0,0,0) rotateY(0deg)',offset:0,easing:MOTION_EASE.inOut},
+    {transform:'translate3d(0,-8px,0) rotateY(180deg)',offset:.5,easing:MOTION_EASE.inOut},
+    {transform:'translate3d(0,0,0) rotateY(360deg)',offset:1}
+  ], {duration:1250,delay:290,easing:'linear'});
+  overlay.dataset.state = 'spinning';
+
+  // A restrained constellation of sparkles around the arch while she turns.
+  const stars = [[.09,.24,13,'#FFE28A'],[.93,.21,11,'#FFFFFF'],[.03,.54,10,'#FFE9A6'],[.955,.56,13,'#FFD1E0'],[.16,.82,9,'#FFFFFF'],[.86,.83,11,'#FFE28A'],[.5,.04,8,'#FFF2B3'],[.26,.11,8,'#FFFFFF']];
+  stars.forEach((st,i)=>{
+    const el = document.createElement('i'); el.className = 'runway-twinkle';
+    const size = st[2] * Math.max(.8,k);
+    el.style.left = (left + pw*st[0]) + 'px'; el.style.top = (top + ph*st[1]) + 'px';
+    el.style.width = size + 'px'; el.style.height = size + 'px';
+    el.style.marginLeft = (-size/2) + 'px'; el.style.marginTop = (-size/2) + 'px';
+    el.style.background = st[3]; overlay.appendChild(el);
+    state.anims.push(el.animate([
+      {opacity:0,transform:'scale(.25) rotate(0deg)',offset:0,easing:MOTION_EASE.out},
+      {opacity:1,transform:'scale(1.15) rotate(90deg)',offset:.38,easing:MOTION_EASE.inOut},
+      {opacity:.35,transform:'scale(.72) rotate(130deg)',offset:.64,easing:MOTION_EASE.inOut},
+      {opacity:.95,transform:'scale(1) rotate(180deg)',offset:.82,easing:'ease'},
+      {opacity:0,transform:'scale(.35) rotate(220deg)',offset:1}
+    ], {duration:880,delay:390+i*115,fill:'none'}));
+  });
+
+  spin.finished.then(()=>{
+    if(runwayState !== state || !state.active) return;
+    overlay.dataset.state = 'settled';
+    state.timers.push(setTimeout(finishRunwayShowcase, 560));
+  }).catch(()=>{});
+}
+function finishRunwayShowcase(){
+  const state = runwayState;
+  if(!state || !state.active) return;
+  state.active = false;
+  state.timers.forEach(clearTimeout); state.timers = [];
+  state.anims.forEach(a=>{ try{ a.cancel(); }catch(e){} }); state.anims = [];
+  const overlay = state.overlay;
+  overlay.dataset.state = 'leaving';
+  const out = overlay.animate([{opacity:1},{opacity:0}], {duration:180,easing:MOTION_EASE.out,fill:'both'});
+  out.onfinish = ()=>{
+    try{ out.cancel(); }catch(e){}
+    overlay.classList.remove('show'); overlay.innerHTML = ''; overlay.onclick = null;
+    if(runwayState === state) runwayState = null;
+    goTo(5, {skipRunway:true});
+  };
+}
+
+/* ============================================================================
+   CAKE CUT — after decorating, a knife glides through and the strawberry wedge slides free
+   ============================================================================ */
+let cakeState = null;
+function startCakeCutShowcase(){
+  if(cakeState && cakeState.active) return;
+  let overlay = document.getElementById('cakeCutOverlay');
+  if(!overlay){ overlay = document.createElement('div'); overlay.id = 'cakeCutOverlay'; overlay.setAttribute('aria-hidden','true'); stage.appendChild(overlay); }
+  overlay.innerHTML = '<div class="cake-title">切蛋糕时间</div>'
+    + '<div class="cake-sub">把最甜的第一口，留给今天的主角</div>'
+    + '<div class="cake-scene"><div class="cake-art">' + CAKE_ART + '</div></div>'
+    + '<div class="cake-hint">轻触任意处继续 →</div>';
+  overlay.classList.add('show');
+  overlay.dataset.state = 'entering';
+  overlay.onclick = ()=>finishCakeCutShowcase();
+  const title = overlay.querySelector('.cake-title'), sub = overlay.querySelector('.cake-sub'), hint = overlay.querySelector('.cake-hint');
+  const art = overlay.querySelector('.cake-art'), knife = overlay.querySelector('.cake-knife'), slice = overlay.querySelector('.ck-slice');
+  const edges = overlay.querySelectorAll('.ck-cut-edge'), sparkles = overlay.querySelector('.ck-sparkles');
+  const state = { active:true, overlay, anims:[], timers:[], reduced:motionReduced() };
+  cakeState = state;
+  const add = (el,kf,timing)=>{ const a = el.animate(kf, Object.assign({fill:'both'},timing)); state.anims.push(a); return a; };
+  add(overlay,[{opacity:0},{opacity:1}],{duration:190,easing:MOTION_EASE.out});
+
+  if(state.reduced){
+    // Reduced motion: show the already-cut result gently, no slicing travel.
+    knife.style.opacity = '0';
+    slice.style.transform = 'translate(32px,-2px) rotate(4.5deg)';
+    edges.forEach(e=>{ e.style.opacity = '1'; });
+    if(sparkles) sparkles.style.opacity = '1';
+    overlay.dataset.state = 'static';
+    state.timers.push(setTimeout(finishCakeCutShowcase, 1250));
+    return;
+  }
+
+  // Title breathes in first, steps back while the knife is in the cake, then returns as the slice lands.
+  add(title,[
+    {opacity:0,transform:'translate3d(0,10px,0)',offset:0,easing:MOTION_EASE.out},
+    {opacity:1,transform:'translate3d(0,0,0)',offset:.055,easing:'linear'},
+    {opacity:1,transform:'translate3d(0,0,0)',offset:.15,easing:MOTION_EASE.inOut},
+    {opacity:0,transform:'translate3d(0,-4px,0)',offset:.225,easing:'linear'},
+    {opacity:0,transform:'translate3d(0,-4px,0)',offset:.77,easing:MOTION_EASE.out},
+    {opacity:1,transform:'translate3d(0,0,0)',offset:.865,easing:'linear'},
+    {opacity:1,transform:'translate3d(0,0,0)',offset:1}
+  ],{duration:3000,easing:'linear'});
+  add(sub,[
+    {opacity:0,transform:'translate3d(0,8px,0)',offset:0,easing:MOTION_EASE.out},
+    {opacity:1,transform:'translate3d(0,0,0)',offset:.06,easing:'linear'},
+    {opacity:1,transform:'translate3d(0,0,0)',offset:.155,easing:MOTION_EASE.inOut},
+    {opacity:0,transform:'translate3d(0,-3px,0)',offset:.225,easing:'linear'},
+    {opacity:0,transform:'translate3d(0,-3px,0)',offset:.80,easing:MOTION_EASE.out},
+    {opacity:1,transform:'translate3d(0,0,0)',offset:.89,easing:'linear'},
+    {opacity:1,transform:'translate3d(0,0,0)',offset:1}
+  ],{duration:3000,easing:'linear'});
+  add(hint,[{opacity:0},{opacity:1}],{duration:320,delay:2500,easing:'ease'});
+  add(art,[
+    {opacity:0,transform:'translate3d(0,18px,0) scale(.82) rotate(-2deg)',offset:0,easing:MOTION_EASE.drawer},
+    {opacity:1,transform:'translate3d(0,-4px,0) scale(1.025) rotate(.5deg)',offset:.68,easing:MOTION_EASE.inOut},
+    {opacity:1,transform:'translate3d(0,0,0) scale(1) rotate(0deg)',offset:1}
+  ],{duration:540,delay:60});
+
+  // Glide down the cut line. Tip coordinates follow x = 222.67 − 0.06978·y in the 360×360 cake viewBox.
+  add(knife,[
+    {offset:0, opacity:0, transform:'translate(232px,-105px) rotate(-3deg)', easing:MOTION_EASE.out},
+    {offset:.10, opacity:1, transform:'translate(225px,-12px) rotate(-4deg)', easing:MOTION_EASE.inOut},
+    {offset:.22, opacity:1, transform:'translate(219.54px,44.9px) rotate(-4deg)', easing:MOTION_EASE.inOut},
+    {offset:.50, opacity:1, transform:'translate(210.27px,177.7px) rotate(-4deg)', easing:MOTION_EASE.inOut},
+    {offset:.80, opacity:1, transform:'translate(200.34px,320px) rotate(-4deg)', easing:MOTION_EASE.out},
+    {offset:.88, opacity:1, transform:'translate(200.34px,320px) rotate(-4deg)', easing:MOTION_EASE.inOut},
+    {offset:1, opacity:0, transform:'translate(247px,-70px) rotate(-1deg)'}
+  ],{duration:1850,delay:300,easing:'linear'});
+
+  const sliceStart = 1770; // ms after the show begins: the blade has just reached the plate
+  add(slice,[
+    {offset:0, transform:'translate3d(0px,0px,0px) rotate(0deg)', easing:MOTION_EASE.inOut},
+    {offset:.62, transform:'translate3d(30px,-5px,0px) rotate(4.2deg)', easing:MOTION_EASE.inOut},
+    {offset:1, transform:'translate3d(32px,-2px,0px) rotate(4.5deg)'}
+  ],{duration:760,delay:sliceStart,easing:'linear'});
+  edges.forEach(e=>add(e,[{opacity:0},{opacity:1}],{duration:220,delay:sliceStart-15,easing:'ease-out'}));
+  if(sparkles){
+    add(sparkles,[
+      {opacity:0,offset:0,easing:MOTION_EASE.out},{opacity:1,offset:.28,easing:MOTION_EASE.inOut},{opacity:.45,offset:.6,easing:MOTION_EASE.inOut},{opacity:.95,offset:.84,easing:'ease'},{opacity:.35,offset:1}
+    ],{duration:1050,delay:sliceStart+110});
+  }
+  overlay.dataset.state = 'cutting';
+  state.timers.push(setTimeout(()=>{ if(state.active) overlay.dataset.state = 'sliced'; }, sliceStart+700));
+  state.timers.push(setTimeout(finishCakeCutShowcase, 3060));
+}
+function finishCakeCutShowcase(){
+  const state = cakeState;
+  if(!state || !state.active) return;
+  state.active = false;
+  state.timers.forEach(clearTimeout); state.timers = [];
+  state.anims.forEach(a=>{ try{ a.cancel(); }catch(e){} }); state.anims = [];
+  const overlay = state.overlay;
+  overlay.dataset.state = 'leaving';
+  const out = overlay.animate([{opacity:1},{opacity:0}], {duration:180,easing:MOTION_EASE.out,fill:'both'});
+  out.onfinish = ()=>{
+    try{ out.cancel(); }catch(e){}
+    overlay.classList.remove('show'); overlay.innerHTML = ''; overlay.onclick = null;
+    if(cakeState === state) cakeState = null;
+    goTo(7, {skipCake:true});
+  };
+}
+
+/* ============================================================================
+   FINAL LETTER — each line of “我想对你说” rises into view in reading order
+   ============================================================================ */
+const FINAL_LETTER_LINES = [
+  '温柔之必要',
+  '肯定之必要',
+  '一点点酒和木樨花之必要',
+  '正正经经看一名女子走过之必要',
+  '之必要，之必要'
+];
+function startFinalLetter(page){
+  if(!page) return;
+  let card = page.querySelector('.final-letter');
+  if(!card){
+    card = document.createElement('div');
+    card.className = 'final-letter';
+    card.setAttribute('role','note');
+    card.setAttribute('aria-label','我想对你说：' + FINAL_LETTER_LINES.join('；'));
+    card.title = '轻触，展开全部留言';
+    card.innerHTML = '<div class="final-letter-line final-letter-title">我想对你说：</div>'
+      + FINAL_LETTER_LINES.map((t,i)=>'<div class="final-letter-line'+(i===FINAL_LETTER_LINES.length-1?' is-last':'')+'">'+t+'</div>').join('');
+    card.addEventListener('click', ()=>revealFinalLetter(page, true));
+    page.appendChild(card);
+  }
+  if(card._anims){ card._anims.forEach(a=>{ try{ a.cancel(); }catch(e){} }); card._anims = []; }
+  const reduce = motionReduced();
+  const els = Array.from(card.querySelectorAll('.final-letter-line'));
+  const delays = reduce ? [220,560,860,1160,1500,1850] : [480,1000,1510,2080,2700,3380];
+  const durations = reduce ? [240,220,220,240,260,240] : [520,470,470,510,550,560];
+  card._anims = els.map((el,i)=>{
+    const kf = reduce ? [{opacity:0},{opacity:1}] : [{opacity:0,transform:'translate3d(0,11px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}];
+    return el.animate(kf, { duration:durations[i] || 480, delay:delays[i] || 0, easing:MOTION_EASE.out, fill:'both' });
+  });
+  page.dataset.letterState = 'writing';
+  const total = Math.max(...delays.map((d,i)=>d+(durations[i]||480)));
+  setTimeout(()=>{ if(page.isConnected && card.isConnected) page.dataset.letterState = 'complete'; }, total + 30);
+}
+function revealFinalLetter(page, fast){
+  const card = page.querySelector('.final-letter');
+  if(!card || card._instant) return;
+  const reduce = motionReduced();
+  const els = Array.from(card.querySelectorAll('.final-letter-line'));
+  const current = els.map(el=>{ const cs=getComputedStyle(el); return {opacity:cs.opacity, transform:cs.transform}; });
+  if(card._anims){ card._anims.forEach(a=>{ try{ a.cancel(); }catch(e){} }); }
+  card._anims = els.map((el,i)=>{
+    const from = fast ? current[i] : {opacity:0, transform:'translate3d(0,9px,0)'};
+    const kf = reduce ? [{opacity:Number(from.opacity)},{opacity:1}] : [{opacity:Number(from.opacity), transform:from.transform === 'none' ? 'translate3d(0,0,0)' : from.transform},{opacity:1,transform:'translate3d(0,0,0)'}];
+    return el.animate(kf, {duration:reduce ? 180 : 300, delay:i*(fast ? 38 : 0), easing:MOTION_EASE.out, fill:'both'});
+  });
+  if(fast) page.dataset.letterState = 'complete';
 }
 
 /* ================= 初始化 ================= */
